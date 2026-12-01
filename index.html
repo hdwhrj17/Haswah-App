@@ -227,7 +227,7 @@ const sum=(a,k)=>a.reduce((s,x)=>s+(x[k]||0),0),em=m=>`<div class="em">${m}</div
 const day=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')},today=()=>day(Date.now());
 
 const S={
-  users:[],ingredients:[],products:[],stock_movements:[],transactions:[],orders:[],customers:[],point_history:[],
+  users:[],ingredients:[],products:[],stock_movements:[],transactions:[],orders:[],customers:[],point_history:[],finances:[],
   settings:{
     namaUsaha:'Haswah',alamat:'',pajakPersen:0,targetMarginPersen:60,
     waToko:'',waPesanSiap:'Halo {nama}, pesanan {noAntrian} Anda di {toko} sudah {status}! Terima kasih telah memesan.{infoPoin}',waApiToken:'',
@@ -238,7 +238,7 @@ const S={
 const A={};window.A=A;
 
 let me=null,page='dash',cart=[],cat='Semua',q='',pay='Tunai',disc=0,paid=0,mode='admin',d1='',d2='',rows=[],pend={},cnote='',cpaid=false,mine=[],cartOrder=null,cartMember='',darkMode=false,lastRcp=null,btChar=null,btName='',db,auth,F,un=[];
-let cm='masuk',dres='',pq={n:0,tgl:''},mf={m:'bulan',v:today().slice(0,7),t:'masuk'},deferredPrompt=null,hideInstall=false;
+let cm='masuk',dres='',pq={n:0,tgl:''},mf={m:'bulan',v:today().slice(0,7),t:'masuk'},kf={m:today().slice(0,7),t:'semua',kat:'semua'},vf={m:today().slice(0,7),kat:'Semua',q:'',mode:'bulan'},deferredPrompt=null,hideInstall=false;
 
 const ig=id=>S.ingredients.find(x=>x.id===id),pr=id=>S.products.find(x=>x.id===id);
 const hpp=p=>(p?.resep||[]).reduce((s,r)=>s+r.qty*(ig(r.bahanId)?.hargaPerSatuan||0),0);
@@ -436,10 +436,10 @@ function syncBadges(){
   try{if(me&&me.role!=='cust'){if(qn>0&&navigator.setAppBadge)navigator.setAppBadge(qn);else if(navigator.clearAppBadge)navigator.clearAppBadge()}}catch(e){}
 }
 function listen(){if(IS_PREVIEW)return;seenWait=new Set();waitInit=false;seenLow=new Set();lowInit=false;orderSt={};custInit=false;
-  const cols=me.role==='cust'?['products','settings','orders','point_history']:['ingredients','products','transactions','settings','orders','customers','point_history'].concat(me.role==='admin'?['stock_movements','users']:[]);
+  const cols=me.role==='cust'?['products','settings','orders','point_history']:['ingredients','products','transactions','settings','orders','customers','point_history'].concat(me.role==='admin'?['stock_movements','users','finances']:[]);
   cols.forEach(c=>{
     let ref;
-    if(['transactions','stock_movements','orders','point_history'].includes(c))ref=F.query(F.collection(db,c),F.orderBy('waktu','desc'),F.limit({orders:200,stock_movements:2000}[c]||500));
+    if(['transactions','stock_movements','orders','point_history','finances'].includes(c))ref=F.query(F.collection(db,c),F.orderBy('waktu','desc'),F.limit({orders:200,stock_movements:2000}[c]||500));
     else ref=F.collection(db,c);
     un.push(F.onSnapshot(ref,s=>{
       if(c==='settings'){const d=s.docs.find(x=>x.id==='shop');if(d)S.settings={...S.settings,...d.data()}}
@@ -498,7 +498,7 @@ A.login=async()=>{const u=$('lu')?$('lu').value.trim():'',p=$('lp')?$('lp').valu
 A.out=async()=>{un.forEach(f=>f());un=[];const a=me.role==='admin';me=null;cart=[];disc=0;paid=0;cartOrder=null;cartMember='';cnote='';mine=[];cm='masuk';if(!IS_PREVIEW&&a)await F.signOut(auth);render()};
 
 // ===== SHELL (PINTEREST SAAS LAYOUT + MOBILE FLOATING NAV) =====
-const NAV=[['dash','dash','Dashboard','a'],['kasir','kasir','Kasir POS','ak'],['antri','bell','Antrian','ak'],['prod','cup','Produk & Resep','a'],['stock','box','Bahan & Stok','ak'],['masuk','truck','Stok Masuk','a'],['hist','clock','Riwayat','ak'],['rep','rep','Laporan','a'],['usr','users','Pengguna','a'],['set','set','Pengaturan','a'],['cmenu','cup','Menu','c'],['ccart','bag','Keranjang','c'],['cqueue','bell','Antrian','c'],['cprof','user','Profil','c']];
+const NAV=[['dash','dash','Dashboard','a'],['kasir','kasir','Kasir POS','ak'],['antri','bell','Antrian','ak'],['prod','cup','Produk & Resep','a'],['stock','box','Bahan & Stok','ak'],['masuk','truck','Stok Masuk','a'],['hist','clock','Riwayat','ak'],['rep','rep','Laporan','a'],['keu','card','Keuangan','a'],['fav','star','Varian & Favorit','a'],['usr','users','Pengguna','a'],['set','set','Pengaturan','a'],['cmenu','cup','Menu','c'],['ccart','bag','Keranjang','c'],['cqueue','bell','Antrian','c'],['cprof','user','Profil','c']];
 const L=()=>({admin:'a',kasir:'k',cust:'c'})[me.role],cc=()=>cart.reduce((s,i)=>s+i.qty,0),qc=()=>S.orders.filter(o=>o.status==='menunggu'&&day(o.waktu)===today()).length;
 const bdg=n=>n[0]==='ccart'?`<span class="cc">${cc()||''}</span>`:n[0]==='antri'?`<span class="cc qbadge">${qc()||''}</span>`:'';
 const sideFoot=()=>{
@@ -585,6 +585,53 @@ hist(){const l=S.transactions.filter(t=>day(t.waktu)===today());
 rep(){const d=repData();return head('Laporan Keuangan','Analisis penjualan, laba kotor, dan pemakaian bahan')+`<div class="row" style="flex-wrap:wrap;max-width:480px"><input type="date" style="flex:1;min-width:140px" value="${d.a}" onchange="A.d1(this.value)"><input type="date" style="flex:1;min-width:140px" value="${d.b}" onchange="A.d2(this.value)"></div><div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="btn s" onclick="A.csv()">${ic('download',15)} Unduh CSV</button><button class="btn s a" onclick="A.pdf()">${ic('print',15)} Cetak PDF</button></div><div class="g g3" style="margin-top:14px">${sm(d).map((c,idx)=>`<div class="qa ${idx===0?'pri':''}"><div class="mu">${c[0]}</div><div class="b" style="font-size:18px;margin-top:4px">${c[1]}</div></div>`).join('')}</div>
   <div class="g" style="margin-top:14px;grid-template-columns:repeat(auto-fit,minmax(290px,1fr))"><div class="card ov"><div class="b" style="margin-bottom:8px">Per Metode Pembayaran</div>${tbl(['Metode','Transaksi','Total'],tM(d),[1,2])}</div><div class="card ov"><div class="b" style="margin-bottom:8px">Penjualan per Produk</div>${tbl(['Produk','Qty','Omzet','Laba'],tP(d),[1,2,3])}</div><div class="card ov"><div class="b" style="margin-bottom:8px">Pemakaian Bahan</div>${tbl(['Bahan','Terpakai'],tB(d),[1])}</div></div>`},
 
+keu(){const d=keuData(),kats=['semua',...new Set(S.finances.map(f=>f.kategori).filter(Boolean))];
+  const cards=[['Laba Bersih Estimasi',R(d.labaBersih),'Laba kotor + masuk lain - biaya ops',1],['Arus Kas Bersih',R(d.arusKas),'Omzet + masuk lain - beli bahan - biaya ops',0],['Omzet Penjualan',R(d.omzet),d.trCount+' transaksi selesai',0],['Pemasukan Lainnya',R(d.masukLain),'Catatan pemasukan manual',0],['Pengeluaran Operasional',R(d.keluarOps),'Gaji, listrik, sewa, dll',0],['Pembelian Bahan Baku',R(d.beliBahan),'Otomatis dari Stok Masuk',0]];
+  const maxKat=Math.max(1,...d.katKeluar.map(x=>x[1]));
+  return head('Manajemen Keuangan','Arus kas, pemasukan lain, pengeluaran operasional, dan laba bersih Haswah')+`
+  <div class="row" style="flex-wrap:wrap;gap:8px">
+    <button class="btn a" onclick="A.kfMod('','keluar')">+ Catat Pengeluaran</button>
+    <button class="btn o" onclick="A.kfMod('','masuk')">+ Catat Pemasukan</button>
+    <button class="btn" onclick="A.kcsv()">${ic('download',15)} Unduh CSV</button>
+  </div>
+  <div class="card" style="margin-top:14px"><div class="b">Filter Periode &amp; Kategori</div>
+    <div class="row" style="flex-wrap:wrap;margin-top:8px">
+      <div style="flex:1;min-width:160px"><input type="month" value="${esc(kf.m)}" onchange="A.kfm(this.value)"></div>
+      <button class="btn s ${!kf.m?'a':'o'}" onclick="A.kfm('${kf.m?'':today().slice(0,7)}')">${kf.m?'Lihat Semua Waktu':'Filter Bulan Ini'}</button>
+      <select style="flex:1;min-width:130px" onchange="A.kft(this.value)"><option value="semua" ${kf.t==='semua'?'selected':''}>Semua Tipe</option><option value="masuk" ${kf.t==='masuk'?'selected':''}>Pemasukan</option><option value="keluar" ${kf.t==='keluar'?'selected':''}>Pengeluaran</option></select>
+      <select style="flex:1;min-width:140px" onchange="A.kfk(this.value)">${kats.map(k=>`<option value="${esc(k)}" ${kf.kat===k?'selected':''}>${k==='semua'?'Semua Kategori':esc(k)}</option>`).join('')}</select>
+    </div>
+    <div class="mu" style="margin-top:6px">Periode aktif: <b>${esc(monthRange(kf.m))}</b></div>
+  </div>
+  <div class="g g3" style="margin-top:14px">${cards.map(c=>`<div class="qa ${c[3]?'pri':''}"><div class="mu">${c[0]}</div><div class="b" style="font-size:19px;margin-top:3px">${c[1]}</div><div class="mu" style="margin-top:3px;font-size:11px">${c[2]}</div></div>`).join('')}</div>
+  ${d.katKeluar.length?`<div class="card" style="margin-top:14px"><div class="b" style="margin-bottom:8px">Ringkasan Pengeluaran Operasional per Kategori</div>${d.katKeluar.map(([k,v])=>`<div class="ln"><div class="row sp"><span>${esc(k)}</span><b>${R(v)} <span class="mu">(${d.keluarOps?Math.round(v/d.keluarOps*100):0}%)</span></b></div><div class="pg"><i style="width:${Math.round(v/maxKat*100)}%;background:var(--er)"></i></div></div>`).join('')}</div>`:''}
+  <div class="card" style="margin-top:14px"><div class="row sp" style="margin-bottom:8px"><span class="b">Buku Kas &amp; Catatan Keuangan (${d.list.length})</span></div>${d.list.length?`<div class="ov"><table><thead><tr><th>Tanggal</th><th>Tipe</th><th>Kategori</th><th>Keterangan</th><th>Metode</th><th class="r">Nominal</th><th class="r">Aksi</th></tr></thead><tbody>${d.list.map(f=>`<tr><td>${new Date(f.waktu).toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'})}</td><td><span class="bd ${f.tipe==='masuk'?'ok':'er'}">${f.tipe==='masuk'?'Pemasukan':'Pengeluaran'}</span></td><td><b>${esc(f.kategori||'-')}</b></td><td>${esc(f.keterangan||'-')}</td><td>${esc(f.metode||'Tunai')}</td><td class="r"><b style="color:var(--${f.tipe==='masuk'?'ok':'er'})">${f.tipe==='masuk'?'+':'-'}${R(f.nominal)}</b></td><td class="r"><div class="row" style="justify-content:flex-end;gap:6px"><button class="btn s o" onclick="A.kfMod('${f.id}')">Edit</button><button class="btn s d" onclick="A.del('finances','${f.id}')">Hapus</button></div></td></tr>`).join('')}</tbody></table></div>`:em('Belum ada catatan keuangan pada periode ini')}</div>`},
+
+fav(){const d=favData(),kats=['Semua',...new Set([...S.products.map(p=>p.kategori),...d.all.map(x=>x.kategori)].filter(Boolean))];
+  const top5=d.all.slice(0,5),maxQ=Math.max(1,...top5.map(x=>x.qty)),maxKat=Math.max(1,...d.katList.map(x=>x.qty));
+  return head('Varian Terbeli & Menu Terfavorit','Lihat seluruh varian yang terbeli dalam satu bulan lengkap dan menu paling favorit')+`
+  <div class="card"><div class="b">Filter Periode &amp; Pencarian Varian</div>
+    <div class="row" style="flex-wrap:wrap;margin-top:8px">
+      <select style="flex:1;min-width:160px" onchange="A.vfMode(this.value)"><option value="bulan" ${vf.mode==='bulan'?'selected':''}>1 Bulan Lengkap</option><option value="semua" ${vf.mode==='semua'?'selected':''}>Semua Waktu</option></select>
+      ${vf.mode==='bulan'?`<div style="flex:1;min-width:160px"><input type="month" value="${esc(vf.m)}" onchange="A.vfm(this.value)"></div>`:''}
+      <select style="flex:1;min-width:140px" onchange="A.vfKat(this.value)">${kats.map(k=>`<option value="${esc(k)}" ${vf.kat===k?'selected':''}>${k==='Semua'?'Semua Kategori':esc(k)}</option>`).join('')}</select>
+      <div class="srch" style="flex:1.4;min-width:190px">${ic('search',16)}<input placeholder="Cari varian menu..." value="${esc(vf.q)}" oninput="A.vfq(this.value)"></div>
+      <button class="btn s a" onclick="A.vcsv()">${ic('download',15)} Unduh CSV</button>
+    </div>
+    <div class="mu" style="margin-top:6px">Periode: <b>${vf.mode==='semua'?'Semua Waktu':esc(monthRange(vf.m))}</b> &#183; Total ${d.trCount} transaksi &#183; ${d.all.length} varian terbeli (${d.totalQty} item)</div>
+  </div>
+  <div class="g g3" style="margin-top:14px">
+    <div class="qa pri"><i class="qic">${ic('star',19)}</i><div class="mu">Menu Terfavorit #1</div><div class="b" style="font-size:18px;margin-top:2px">${d.all[0]?esc(d.all[0].nama):'-'}</div><div class="mu" style="margin-top:2px">${d.all[0]?`${d.all[0].qty} terjual (${d.totalQty?Math.round(d.all[0].qty/d.totalQty*100):0}%) &#183; ${R(d.all[0].omzet)}`:'Belum ada data'}</div></div>
+    <div class="qa"><i class="qic">${ic('cup',19)}</i><div class="mu">Varian Terbeli</div><div class="b" style="font-size:19px;margin-top:2px">${d.all.length} Varian</div><div class="mu" style="margin-top:2px">Total ${d.totalQty} cup/porsi terjual</div></div>
+    <div class="qa"><i class="qic">${ic('rep',19)}</i><div class="mu">Total Omzet Varian</div><div class="b" style="font-size:19px;margin-top:2px">${R(d.totalOmzet)}</div><div class="mu" style="margin-top:2px">Laba kotor ${R(d.totalLaba)}</div></div>
+  </div>
+  <div class="g" style="margin-top:14px;grid-template-columns:repeat(auto-fit,minmax(290px,1fr))">
+    <div class="card"><div class="b" style="margin-bottom:8px">Top 5 Menu Terfavorit</div>${top5.length?top5.map((x,i)=>{const pc=d.totalQty?(x.qty/d.totalQty*100).toFixed(1):0;return`<div class="ln"><div class="row sp"><span><span class="bd ${i===0?'ok':i<3?'in':'wn'}">#${i+1}</span> <b>${esc(x.nama)}</b> <span class="mu">(${esc(x.kategori)})</span></span><b>${x.qty}x <span class="mu">(${pc}%)</span></b></div><div class="pg"><i style="width:${Math.round(x.qty/maxQ*100)}%;background:var(--${i===0?'ok':'ac'})"></i></div><div class="row sp mu" style="font-size:11px"><span>${x.orders} order</span><span>Omzet ${R(x.omzet)}</span></div></div>`}).join(''):em('Belum ada penjualan pada periode ini')}</div>
+    <div class="card"><div class="b" style="margin-bottom:8px">Kategori Terfavorit</div>${d.katList.length?d.katList.map(k=>{const pc=d.totalQty?(k.qty/d.totalQty*100).toFixed(1):0;return`<div class="ln"><div class="row sp"><b>${esc(k.nama)}</b><span><b>${k.qty}x</b> <span class="mu">(${pc}%)</span></span></div><div class="pg"><i style="width:${Math.round(k.qty/maxKat*100)}%;background:var(--ac)"></i></div><div class="row sp mu" style="font-size:11px"><span>${k.varian} varian terbeli</span><span>Omzet ${R(k.omzet)}</span></div></div>`}).join(''):em('Belum ada data kategori')}</div>
+  </div>
+  <div class="card" style="margin-top:14px"><div class="row sp" style="margin-bottom:8px;flex-wrap:wrap"><span class="b">Daftar Lengkap Varian Terbeli (${d.filtered.length})</span><span class="mu">Diurutkan dari yang paling laris</span></div><div id="v_tbl">${favTableHtml(d)}</div></div>
+  ${d.unsold.length?`<div class="card" style="margin-top:14px"><div class="b" style="margin-bottom:8px">Menu Aktif Belum Terbeli pada Periode Ini (${d.unsold.length})</div><div class="row" style="flex-wrap:wrap;gap:6px">${d.unsold.map(p=>`<span class="bd wn">${esc(p.nama)} &#183; ${esc(p.kategori)}</span>`).join('')}</div></div>`:''}`},
+
 usr(){return head('Pengguna & Member','Kelola akun kasir dan poin pelanggan')+`<button class="btn a" onclick="A.uf()">+ Tambah Akun Kasir</button><div class="sec">Akun Kasir (${S.users.length})</div><div class="card">${S.users.length?S.users.map(u=>`<div class="ln row sp"><div><div class="b">${esc(u.nama)} ${u.aktif?'':'<span class="bd er">Nonaktif</span>'}</div><div class="mu">@${esc(u.username)}</div></div><div class="row"><button class="btn s o" onclick="A.uf('${u.id}')">Edit</button><button class="btn s d" onclick="A.del('users','${u.id}')">Hapus</button></div></div>`).join(''):em('Belum ada akun kasir')}</div>`+custCard()},
 
 set(){const s=S.settings,g=k=>(pend[k]??s[k])||'';return head('Pengaturan Usaha','Konfigurasi toko, notifikasi HP real-time, poin, WhatsApp, dan printer')+`<div class="card" style="max-width:540px"><label>Nama usaha</label><input id="f1" value="${esc(s.namaUsaha)}"><label>Alamat</label><input id="f2" value="${esc(s.alamat)}"><label>Pajak (%)</label><input id="f3" type="number" min="0" max="100" step="any" value="${s.pajakPersen||0}"><label>Target margin (%)</label><input id="f4" type="number" min="0" max="95" value="${s.targetMarginPersen||60}">
@@ -647,6 +694,78 @@ A.pdf=async()=>{try{
   tb(['Ringkasan','Nilai'],sm(d),[1]);tb(['Metode pembayaran','Transaksi','Total'],tM(d),[1,2]);tb(['Produk','Qty','Omzet','Laba'],tP(d),[1,2,3]);tb(['Bahan','Terpakai'],tB(d),[1]);
   tb(['No Order','Waktu','Kasir','Metode','Total','Laba'],d.l.map(t=>[t.noOrder,new Date(t.waktu).toLocaleString('id-ID'),t.kasir,t.metode,R(t.total),R(t.laba)]),[4,5]);
   doc.save(`laporan-haswah_${d.a}_${d.b}.pdf`)}catch(e){toast('Gagal membuat PDF. Periksa koneksi internet.')}};
+
+// ===== MANAJEMEN KEUANGAN & ANALITIK VARIAN =====
+const monthRange=ym=>{if(!ym)return'Semua Waktu';const[y,m]=ym.split('-').map(Number);if(!y||!m)return ym;const last=new Date(y,m,0).getDate();const nm=new Date(y,m-1,1).toLocaleDateString('id-ID',{month:'long',year:'numeric'});return`${nm} (01 - ${String(last).padStart(2,'0')})`};
+
+const keuData=()=>{
+  const m=kf.m,trM=done().filter(t=>!m||day(t.waktu).startsWith(m));
+  const finM=S.finances.filter(f=>!m||day(f.waktu).startsWith(m));
+  const beliBahan=sum(S.stock_movements.filter(x=>x.tipe==='masuk'&&(!m||day(x.waktu).startsWith(m))),'totalHarga');
+  const omzet=sum(trM,'total'),labaKotor=sum(trM,'laba');
+  const masukLain=sum(finM.filter(f=>f.tipe==='masuk'),'nominal');
+  const keluarOps=sum(finM.filter(f=>f.tipe==='keluar'),'nominal');
+  const katMap={};
+  finM.filter(f=>f.tipe==='keluar').forEach(f=>{const k=f.kategori||'Lainnya';katMap[k]=(katMap[k]||0)+(+f.nominal||0)});
+  const katKeluar=Object.entries(katMap).sort((a,b)=>b[1]-a[1]);
+  const list=finM.filter(f=>(kf.t==='semua'||f.tipe===kf.t)&&(kf.kat==='semua'||(f.kategori||'Lainnya')===kf.kat)).sort((a,b)=>b.waktu-a.waktu);
+  return{trCount:trM.length,omzet,labaKotor,beliBahan,masukLain,keluarOps,labaBersih:labaKotor+masukLain-keluarOps,arusKas:omzet+masukLain-beliBahan-keluarOps,katKeluar,list,finM};
+};
+
+A.kfm=v=>{kf.m=v;view()};A.kft=v=>{kf.t=v;view()};A.kfk=v=>{kf.kat=v;view()};
+A.kfMod=(id,defTipe)=>{const f=id?S.finances.find(x=>x.id===id):null;
+  const tipe=f?f.tipe:(defTipe||'keluar'),tgl=f?day(f.waktu):(kf.m&&kf.m!==today().slice(0,7)?kf.m+'-01':today());
+  const cats=['Gaji Karyawan','Listrik & Air','Sewa Tempat','Gas & Perlengkapan','Kemasan / Cup','Promosi & Iklan','Perawatan Alat','Transportasi','Modal / Tambah Kas','Pendapatan Lainnya','Lainnya'];
+  modal(`<div class="b" style="font-size:16px">${f?'Edit':'Catat'} Keuangan</div>
+  <label>Tipe Transaksi</label><select id="kf_t"><option value="keluar" ${tipe==='keluar'?'selected':''}>Pengeluaran (Kas Keluar)</option><option value="masuk" ${tipe==='masuk'?'selected':''}>Pemasukan (Kas Masuk)</option></select>
+  <label>Tanggal</label><input id="kf_d" type="date" value="${esc(tgl)}">
+  <label>Kategori</label><input id="kf_k" value="${esc(f?.kategori||'')}" list="kf_kl" placeholder="Contoh: Listrik & Air, Gaji, Modal"><datalist id="kf_kl">${cats.map(c=>`<option>${c}</option>`).join('')}</datalist>
+  <label>Keterangan</label><input id="kf_n" value="${esc(f?.keterangan||'')}" placeholder="Catatan singkat transaksi">
+  <div class="row"><div style="flex:1"><label>Nominal (Rp)</label><input id="kf_v" type="number" min="0" value="${f?.nominal||''}"></div><div style="flex:1"><label>Metode</label><select id="kf_m">${['Tunai','Transfer','QRIS'].map(m=>`<option ${(f?.metode||'Tunai')===m?'selected':''}>${m}</option>`).join('')}</select></div></div>
+  ${btns(`A.kfs('${id||''}')`)}`)};
+
+A.kfs=async id=>{const tipe=$('kf_t').value,tgl=$('kf_d').value,kategori=$('kf_k').value.trim()||'Lainnya',keterangan=$('kf_n').value.trim(),nominal=+$('kf_v').value,metode=$('kf_m').value;
+  if(!tgl)return toast('Tanggal wajib diisi');if(!(nominal>0))return toast('Nominal harus lebih dari 0');
+  const old=id?S.finances.find(x=>x.id===id):null;
+  const waktu=old&&day(old.waktu)===tgl?old.waktu:new Date(tgl+'T12:00:00').getTime();
+  const o={tipe,kategori,keterangan,nominal,metode,waktu,oleh:me.nama};
+  if(await run(()=>save('finances',o,id||undefined))){A.x();toast(id?'Catatan keuangan diperbarui':'Catatan keuangan disimpan')}};
+
+A.kcsv=()=>{const d=keuData(),M=Math.round,cell=c=>{c=String(c??'');return/[";\r\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c},
+  rs=[[(S.settings.namaUsaha||'Haswah')+' - Manajemen Keuangan'],['Periode',monthRange(kf.m)],[],['RINGKASAN'],['Omzet Penjualan',M(d.omzet)],['Laba Kotor',M(d.labaKotor)],['Pemasukan Lainnya',M(d.masukLain)],['Pengeluaran Operasional',M(d.keluarOps)],['Pembelian Bahan Baku',M(d.beliBahan)],['Laba Bersih Estimasi',M(d.labaBersih)],['Arus Kas Bersih',M(d.arusKas)],[],
+  ['BUKU KAS & CATATAN KEUANGAN'],['Tanggal','Tipe','Kategori','Keterangan','Metode','Nominal'],...d.list.map(f=>[day(f.waktu),f.tipe==='masuk'?'Pemasukan':'Pengeluaran',f.kategori||'-',f.keterangan||'-',f.metode||'Tunai',M(f.nominal)])];
+  dl(new Blob(['\ufeff'+rs.map(r=>r.map(cell).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}),`keuangan-haswah_${kf.m||'semua'}.csv`)};
+
+const favData=()=>{
+  const trList=done().filter(t=>vf.mode==='semua'||!vf.m||day(t.waktu).startsWith(vf.m));
+  const map={},katMap={},soldIds=new Set(),soldNames=new Set();
+  trList.forEach(t=>{
+    (t.items||[]).forEach(i=>{
+      const prod=pr(i.produkId),kat=prod?.kategori||'Lainnya',key=i.produkId||i.nama;
+      if(i.produkId)soldIds.add(i.produkId);if(i.nama)soldNames.add(i.nama.toLowerCase());
+      const x=map[key]||(map[key]={id:i.produkId||'',nama:i.nama,kategori:kat,qty:0,omzet:0,laba:0,orders:new Set(),redeemQty:0,lastBuy:0});
+      x.qty+=i.qty||0;x.omzet+=(i.harga||0)*(i.qty||0);x.laba+=((i.harga||0)-(i.hpp||0))*(i.qty||0);
+      if(i.redeem)x.redeemQty+=i.qty||0;x.orders.add(t.id||t.noOrder);if(t.waktu>x.lastBuy)x.lastBuy=t.waktu;
+    });
+  });
+  const all=Object.values(map).map(x=>({...x,orders:x.orders.size})).sort((a,b)=>b.qty-a.qty||b.omzet-a.omzet);
+  all.forEach(x=>{const k=katMap[x.kategori]||(katMap[x.kategori]={nama:x.kategori,qty:0,omzet:0,varian:0});k.qty+=x.qty;k.omzet+=x.omzet;k.varian++});
+  const katList=Object.values(katMap).sort((a,b)=>b.qty-a.qty||b.omzet-a.omzet);
+  const totalQty=sum(all,'qty'),totalOmzet=sum(all,'omzet'),totalLaba=sum(all,'laba');
+  const qLow=vf.q.trim().toLowerCase();
+  const filtered=all.filter(x=>(vf.kat==='Semua'||x.kategori===vf.kat)&&(!qLow||x.nama.toLowerCase().includes(qLow)));
+  const unsold=S.products.filter(p=>p.aktif!==false&&!soldIds.has(p.id)&&!soldNames.has(p.nama.toLowerCase()));
+  return{trCount:trList.length,all,filtered,katList,totalQty,totalOmzet,totalLaba,unsold};
+};
+
+const favTableHtml=d=>d.filtered.length?`<div class="ov"><table><thead><tr><th>#</th><th>Varian / Menu</th><th>Kategori</th><th class="r">Terbeli</th><th class="r">Porsi</th><th class="r">Order</th><th class="r">Omzet</th><th class="r">Laba</th><th class="r">Terakhir Dibeli</th></tr></thead><tbody>${d.filtered.map((x,i)=>{const pc=d.totalQty?(x.qty/d.totalQty*100).toFixed(1):'0.0';return`<tr><td><span class="bd ${i===0?'ok':i<3?'in':'wn'}">#${i+1}</span></td><td><b>${esc(x.nama)}</b>${x.redeemQty?` <span class="bd in">${x.redeemQty}x Poin</span>`:''}</td><td>${esc(x.kategori)}</td><td class="r"><b>${x.qty}</b></td><td class="r">${pc}%</td><td class="r">${x.orders}x</td><td class="r">${R(x.omzet)}</td><td class="r">${R(x.laba)}</td><td class="r">${x.lastBuy?new Date(x.lastBuy).toLocaleDateString('id-ID',{day:'2-digit',month:'short'}):'-'}</td></tr>`}).join('')}</tbody></table></div>`:em('Tidak ada varian yang cocok dengan filter');
+
+A.vfm=v=>{vf.m=v;view()};A.vfMode=v=>{vf.mode=v;view()};A.vfKat=v=>{vf.kat=v;view()};
+A.vfq=v=>{vf.q=v;const el=$('v_tbl');if(el)el.innerHTML=favTableHtml(favData())};
+A.vcsv=()=>{const d=favData(),M=Math.round,cell=c=>{c=String(c??'');return/[";\r\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c},
+  rs=[[(S.settings.namaUsaha||'Haswah')+' - Varian Terbeli & Menu Terfavorit'],['Periode',vf.mode==='semua'?'Semua Waktu':monthRange(vf.m)],['Total Item Terbeli',d.totalQty],['Total Omzet',M(d.totalOmzet)],[],
+  ['Peringkat','Varian / Menu','Kategori','Qty Terbeli','Porsi (%)','Jumlah Order','Omzet','Laba','Terakhir Dibeli'],...d.filtered.map((x,i)=>[i+1,x.nama,x.kategori,x.qty,d.totalQty?(x.qty/d.totalQty*100).toFixed(1)+'%':'0%',x.orders,M(x.omzet),M(x.laba),x.lastBuy?day(x.lastBuy):'-'])];
+  dl(new Blob(['\ufeff'+rs.map(r=>r.map(cell).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}),`varian-favorit-haswah_${vf.mode==='semua'?'semua':vf.m}.csv`)};
 
 // ===== KASIR & CART =====
 const gridHtml=()=>{const isC=me&&me.role==='cust',c=isC?meCust():null,pts=c?c.poin||0:0;
