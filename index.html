@@ -87,10 +87,6 @@
 .hero-row{display:flex;align-items:center;justify-content:space-between;gap:10px;position:relative;z-index:1}
 .hero-user{display:flex;align-items:center;gap:11px;min-width:0}
 .hero-av{width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.35);display:grid;place-items:center;font-weight:700;font-size:16px;color:#fff;flex:none}
-.hero-sw{display:inline-flex;background:rgba(255,255,255,.16);border-radius:999px;padding:3px;gap:2px;cursor:pointer;border:1px solid rgba(255,255,255,.2)}
-.hero-sw span{padding:3px 10px;border-radius:999px;font-size:10.5px;font-weight:700;color:rgba(255,255,255,.78);transition:all .15s}
-.hero-sw span.on{background:#2563EB;color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2)}
-.hero-bell{width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2);color:#fff;display:grid;place-items:center;cursor:pointer;position:relative}
 .hero-card{margin:-54px 16px 0;background:linear-gradient(135deg,#07152D 0%,#0E2852 60%,#153A75 100%);color:#fff;border-radius:22px;padding:18px 18px 24px;box-shadow:0 14px 32px rgba(7,21,45,.28);position:relative;z-index:2;border:1px solid rgba(255,255,255,.12)}
 .hero-body{display:flex;align-items:center;gap:16px}
 .ring{position:relative;width:78px;height:78px;flex:none;display:grid;place-items:center}
@@ -119,12 +115,6 @@
 .mtile span{font-size:11px;font-weight:600;line-height:1.2;display:block}
 .mbdg{position:absolute;top:-5px;right:-6px;background:#EF4444;color:#fff;font-size:9px;font-weight:700;padding:1px 5px;border-radius:99px;border:1.5px solid var(--card);line-height:1.2}
 .mbdg.new{background:#22C55E}
-
-.nvc{background:linear-gradient(135deg,#071732 0%,#123266 65%,#1D4E96 100%);color:#fff;border-radius:20px;padding:16px 18px;box-shadow:0 10px 26px rgba(7,23,50,.22);position:relative;overflow:hidden;border:1px solid rgba(255,255,255,.1)}
-.nvc::after{content:'';position:absolute;right:-24px;top:-24px;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.07);pointer-events:none}
-.nvc .mu{color:rgba(226,232,240,.8)}
-.nvc .pg{background:rgba(255,255,255,.18);height:5px;margin-top:8px}
-.nvc .pg i{background:#22C55E}
 
 /* ===== MOBILE REFERENCE BOTTOM NAV WITH CENTER FAB ===== */
 .bn{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);align-items:end;background:rgba(255,255,255,.96);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--bd);border-radius:24px 24px 0 0;box-shadow:0 -8px 28px rgba(11,29,61,.1);padding:6px 6px calc(8px + env(safe-area-inset-bottom,0px));z-index:20}
@@ -635,11 +625,6 @@ dash(){const t=done().filter(x=>day(x.waktu)===today()),top={};t.forEach(x=>x.it
   const omHoy=sum(t,'total'),labaHoy=sum(t,'laba'),marginPct=omHoy?Math.max(0,Math.min(100,Math.round(labaHoy/omHoy*100))):0;
   const tm=S.settings.targetMarginPersen||60,ringPct=omHoy?marginPct:(S.ingredients.length?Math.round(S.ingredients.filter(i=>i.stok>i.stokMinimum).length/S.ingredients.length*100):100);
   const cards=[['Omzet Hari Ini',R(omHoy),'rep',1],['Laba Kotor',R(labaHoy),'card',0],['Transaksi Hari Ini',t.length+' Order','kasir',0],['Stok Menipis',low.length+' Bahan','box',0]];
-  const bm=today().slice(0,7),trB=done().filter(x=>day(x.waktu).startsWith(bm)),finB=S.finances.filter(f=>day(f.waktu).startsWith(bm));
-  const bMasuk=sum(finB.filter(f=>f.tipe==='masuk'),'nominal'),bKeluar=sum(finB.filter(f=>f.tipe==='keluar'),'nominal'),bBeli=sum(S.stock_movements.filter(x=>x.tipe==='masuk'&&day(x.waktu).startsWith(bm)),'totalHarga');
-  const bLaba=sum(trB,'laba')+bMasuk-bKeluar,bKas=sum(trB,'total')+bMasuk-bBeli-bKeluar;
-  const fMap={};trB.forEach(x=>(x.items||[]).forEach(i=>{const k=i.produkId||i.nama;const o=fMap[k]||(fMap[k]={nama:i.nama,qty:0,omzet:0});o.qty+=i.qty||0;o.omzet+=(i.harga||0)*(i.qty||0)}));
-  const topFav=Object.values(fMap).sort((a,b)=>b.qty-a.qty||b.omzet-a.omzet).slice(0,5);
   const qn=qc();
   const tiles=[
     ['kasir','kasir','Kasir POS',1,''],
@@ -661,10 +646,7 @@ dash(){const t=done().filter(x=>day(x.waktu)===today()),top={};t.forEach(x=>x.it
             <div style="font-size:12px;opacity:.8">${esc(S.settings.namaUsaha||'Haswah')} &#183; ${new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'short'})}</div>
           </div>
         </div>
-        <div class="row" style="gap:8px;flex:none">
-          <div class="hero-sw" onclick="A.dark()" title="Ganti Tema"><span class="${!darkMode?'on':''}">LIGHT</span><span class="${darkMode?'on':''}">DARK</span></div>
-          <button class="hero-bell" onclick="A.notifCenter()" title="Notifikasi">${ic('bell',18)}${qn?'<i class="dot"></i>':''}</button>
-        </div>
+        ${IS_PREVIEW?'<span class="bd wn">MODE PREVIEW</span>':''}
       </div>
     </div>
     <div class="hero-card">
@@ -680,24 +662,8 @@ dash(){const t=done().filter(x=>day(x.waktu)===today()),top={};t.forEach(x=>x.it
       <button class="hero-cta" onclick="A.go('kasir')"><span>Transaksi Baru</span><i>${ic('arrowR',14)}</i></button>
     </div>
   </div>
-  <div class="sec"><span>Menu Utama</span>${IS_PREVIEW?'<span class="bd wn">MODE PREVIEW</span>':''}</div>
+  <div class="sec"><span>Menu Utama</span></div>
   <div class="mgrid">${tiles.map(x=>`<button class="mtile ${x[3]?'pri':''}" onclick="${x[0]==='more'?'A.moreMenu()':`A.go('${x[0]}')`}"><div class="mic">${ic(x[1],20)}${x[4]?`<span class="mbdg ${x[4]==='NEW'?'new':''}">${x[4]}</span>`:''}</div><span>${x[2]}</span></button>`).join('')}</div>
-  <div class="sec"><span>Keuangan &amp; Menu Terfavorit Bulan Ini</span><button class="lk" onclick="A.go('keu')">Lihat Semua</button></div>
-  <div class="g" style="grid-template-columns:repeat(auto-fit,minmax(290px,1fr))">
-    <div class="nvc">
-      <div class="row sp" style="margin-bottom:8px"><span class="b" style="font-size:15px">Manajemen Keuangan</span><button class="btn s" style="background:rgba(255,255,255,.16);color:#fff;border:0" onclick="A.go('keu')">Detail</button></div>
-      <div class="mu" style="margin-bottom:8px">${esc(monthRange(bm))}</div>
-      <div class="row sp" style="margin:5px 0"><span class="mu">Laba Bersih Estimasi</span><b style="font-size:16px;color:${bLaba>=0?'#4ADE80':'#FCA5A5'}">${R(bLaba)}</b></div>
-      <div class="row sp" style="margin:5px 0"><span class="mu">Arus Kas Bersih</span><b>${R(bKas)}</b></div>
-      <div class="row sp" style="margin:5px 0;font-size:12px"><span class="mu">Masuk Lain / Keluar Ops</span><span>+${R(bMasuk)} / -${R(bKeluar)}</span></div>
-      <div class="pg"><i style="width:${Math.max(10,Math.min(100,sum(trB,'total')?Math.round(Math.max(0,bLaba)/sum(trB,'total')*100):45))}%"></i></div>
-      <div class="row" style="margin-top:12px;gap:8px"><button class="btn s" style="flex:1;background:#fff;color:#0B1D3D;border:0" onclick="A.kfMod('','keluar')">+ Catat Pengeluaran</button><button class="btn s" style="background:rgba(255,255,255,.16);color:#fff;border:0" onclick="A.go('keu')">Buku Kas</button></div>
-    </div>
-    <div class="card">
-      <div class="row sp" style="margin-bottom:8px"><span class="b" style="font-size:15px">Menu Terfavorit Bulan Ini</span><button class="btn s o" onclick="A.go('fav')">Semua Varian</button></div>
-      ${topFav.length?topFav.map((x,i)=>`<div class="ln row sp"><span><span class="bd ${i===0?'ok':i<3?'in':'wn'}">#${i+1}</span> <b>${esc(x.nama)}</b></span><span><b>${x.qty}x</b> <span class="mu">&#183; ${R(x.omzet)}</span></span></div>`).join(''):em('Belum ada penjualan bulan ini')}
-    </div>
-  </div>
   <div class="sec"><span>Quick Access Hari Ini</span></div>
   <div class="g g4">${cards.map(c=>`<div class="qa ${c[3]?'pri':''}"><i class="qic">${ic(c[2],19)}</i><div class="mu">${c[0]}</div><div class="b" style="font-size:19px;margin-top:2px">${c[1]}</div></div>`).join('')}</div>
   <div class="sec"><span>Ringkasan Operasional</span></div>
@@ -1430,10 +1396,7 @@ P.cmenu=()=>{const c=meCust(),pts=c?c.poin||0:0,minR=Math.min(...S.products.filt
             <div style="font-size:12px;opacity:.8">${c?'Member '+esc(S.settings.namaUsaha||'Haswah'):'Pelanggan '+esc(S.settings.namaUsaha||'Haswah')}</div>
           </div>
         </div>
-        <div class="row" style="gap:8px;flex:none">
-          <div class="hero-sw" onclick="A.dark()" title="Ganti Tema"><span class="${!darkMode?'on':''}">LIGHT</span><span class="${darkMode?'on':''}">DARK</span></div>
-          <button class="hero-bell" onclick="A.notifCenter()" title="Notifikasi">${ic('bell',18)}</button>
-        </div>
+        ${IS_PREVIEW?'<span class="bd wn">MODE PREVIEW</span>':''}
       </div>
     </div>
     <div class="hero-card">
