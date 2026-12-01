@@ -550,13 +550,33 @@ const P={
 dash(){const t=done().filter(x=>day(x.waktu)===today()),top={};t.forEach(x=>x.items.forEach(i=>top[i.nama]=(top[i.nama]||0)+i.qty));
   const tp=Object.entries(top).sort((a,b)=>b[1]-a[1]).slice(0,5),low=S.ingredients.filter(i=>i.stok<=i.stokMinimum);
   const cards=[['Omzet Hari Ini',R(sum(t,'total')),'rep',1],['Laba Kotor',R(sum(t,'laba')),'card',0],['Transaksi Hari Ini',t.length+' Order','kasir',0],['Stok Menipis',low.length+' Bahan','box',0]];
+  const bm=today().slice(0,7),trB=done().filter(x=>day(x.waktu).startsWith(bm)),finB=S.finances.filter(f=>day(f.waktu).startsWith(bm));
+  const bMasuk=sum(finB.filter(f=>f.tipe==='masuk'),'nominal'),bKeluar=sum(finB.filter(f=>f.tipe==='keluar'),'nominal'),bBeli=sum(S.stock_movements.filter(x=>x.tipe==='masuk'&&day(x.waktu).startsWith(bm)),'totalHarga');
+  const bLaba=sum(trB,'laba')+bMasuk-bKeluar,bKas=sum(trB,'total')+bMasuk-bBeli-bKeluar;
+  const fMap={};trB.forEach(x=>(x.items||[]).forEach(i=>{const k=i.produkId||i.nama;const o=fMap[k]||(fMap[k]={nama:i.nama,qty:0,omzet:0});o.qty+=i.qty||0;o.omzet+=(i.harga||0)*(i.qty||0)}));
+  const topFav=Object.values(fMap).sort((a,b)=>b.qty-a.qty||b.omzet-a.omzet).slice(0,5);
   return head('Dashboard','Ringkasan performa usaha hari ini')+`
   <div class="sec">Quick Access</div>
   <div class="g g4">${cards.map(c=>`<div class="qa ${c[3]?'pri':''}"><i class="qic">${ic(c[2],19)}</i><div class="mu">${c[0]}</div><div class="b" style="font-size:19px;margin-top:2px">${c[1]}</div></div>`).join('')}</div>
   <div class="sec">Ringkasan Operasional</div>
   <div class="g g3"><div class="card"><div class="b" style="margin-bottom:8px">Produk Terlaris Hari Ini</div>${tp.length?tp.map(x=>`<div class="ln row sp"><span>${esc(x[0])}</span><span class="bd in">${x[1]}x</span></div>`).join(''):em('Belum ada penjualan hari ini')}</div>
   <div class="card"><div class="b" style="margin-bottom:8px">Peringatan Stok Bahan</div>${low.length?low.map(i=>`<div class="ln row sp"><span>${esc(i.nama)}</span><span class="bd ${st(i)[1]}">${+i.stok.toFixed(1)} ${i.satuan}</span></div>`).join(''):em('Semua stok bahan aman')}</div>
-  <div class="card"><div class="b" style="margin-bottom:8px">Antrian Pesanan Aktif</div>${act().length?act().slice(0,5).map(o=>`<div class="ln row sp"><span><b>${o.noAntrian}</b> &#183; ${esc(o.nama)}</span><span class="bd ${ST[o.status][1]}">${ST[o.status][0]}</span></div>`).join(''):em('Tidak ada antrian aktif')}</div></div>`},
+  <div class="card"><div class="b" style="margin-bottom:8px">Antrian Pesanan Aktif</div>${act().length?act().slice(0,5).map(o=>`<div class="ln row sp"><span><b>${o.noAntrian}</b> &#183; ${esc(o.nama)}</span><span class="bd ${ST[o.status][1]}">${ST[o.status][0]}</span></div>`).join(''):em('Tidak ada antrian aktif')}</div></div>
+  <div class="sec">Keuangan &amp; Menu Terfavorit Bulan Ini</div>
+  <div class="g" style="grid-template-columns:repeat(auto-fit,minmax(290px,1fr))">
+    <div class="card">
+      <div class="row sp" style="margin-bottom:8px"><span class="b">Manajemen Keuangan (${esc(monthRange(bm))})</span><button class="btn s o" onclick="A.go('keu')">Detail</button></div>
+      <div class="ln row sp"><span class="mu">Laba Bersih Estimasi</span><b style="color:var(--${bLaba>=0?'ok':'er'})">${R(bLaba)}</b></div>
+      <div class="ln row sp"><span class="mu">Arus Kas Bersih</span><b>${R(bKas)}</b></div>
+      <div class="ln row sp"><span class="mu">Pemasukan Lainnya</span><span style="color:var(--ok)">+${R(bMasuk)}</span></div>
+      <div class="ln row sp"><span class="mu">Pengeluaran Operasional</span><span style="color:var(--er)">-${R(bKeluar)}</span></div>
+      <div class="row" style="margin-top:10px;gap:8px"><button class="btn s a" style="flex:1" onclick="A.kfMod('','keluar')">+ Catat Pengeluaran</button><button class="btn s o" onclick="A.go('keu')">Buka Keuangan</button></div>
+    </div>
+    <div class="card">
+      <div class="row sp" style="margin-bottom:8px"><span class="b">Menu Terfavorit Bulan Ini</span><button class="btn s o" onclick="A.go('fav')">Semua Varian</button></div>
+      ${topFav.length?topFav.map((x,i)=>`<div class="ln row sp"><span><span class="bd ${i===0?'ok':i<3?'in':'wn'}">#${i+1}</span> <b>${esc(x.nama)}</b></span><span><b>${x.qty}x</b> <span class="mu">&#183; ${R(x.omzet)}</span></span></div>`).join(''):em('Belum ada penjualan bulan ini')}
+    </div>
+  </div>`},
 
 kasir(){const cs=['Semua',...new Set(S.products.map(p=>p.kategori))];
   return head('Kasir POS','Pilih menu untuk membuat pesanan')+`<div class="g kg"><div><div class="srch">${ic('search',18)}<input placeholder="Cari menu..." value="${esc(q)}" oninput="A.q(this.value)"></div><div class="chips">${cs.map(c=>`<button class="chip ${c===cat?'on':''}" data-c="${esc(c)}" onclick="A.cat(this.dataset.c)">${esc(c)}</button>`).join('')}</div><div id="grid" class="g g2">${gridHtml()}</div></div><div><div id="cart" class="card kcart">${cartHtml()}</div></div></div><div id="kbar">${kbarHtml()}</div>`},
