@@ -282,7 +282,7 @@ const S={
 const A={};window.A=A;
 
 let me=null,page='dash',cart=[],cat='Semua',q='',pay='Tunai',disc=0,paid=0,mode='admin',d1='',d2='',rows=[],pend={},cnote='',cpaid=false,mine=[],cartOrder=null,cartMember='',darkMode=false,lastRcp=null,btChar=null,btName='',db,auth,F,un=[];
-let cm='masuk',dres='',pq={n:0,tgl:''},mf={m:'bulan',v:today().slice(0,7),t:'masuk'},kf={m:today().slice(0,7),t:'semua',kat:'semua'},vf={m:today().slice(0,7),kat:'Semua',q:'',mode:'bulan'},deferredPrompt=null,hideInstall=false;
+let cm='masuk',dres='',pq={n:0,tgl:''},po={n:0,tgl:''},mf={m:'bulan',v:today().slice(0,7),t:'masuk'},kf={m:today().slice(0,7),t:'semua',kat:'semua'},vf={m:today().slice(0,7),kat:'Semua',q:'',mode:'bulan'},deferredPrompt=null,hideInstall=false;
 
 const ig=id=>S.ingredients.find(x=>x.id===id),pr=id=>S.products.find(x=>x.id===id);
 const hpp=p=>(p?.resep||[]).reduce((s,r)=>s+r.qty*(ig(r.bahanId)?.hargaPerSatuan||0),0);
@@ -469,9 +469,9 @@ async function awardPoints(custId,delta,refId,ket){
   await F.addDoc(F.collection(db,'point_history'),{memberId:d.memberId||custId,username:custId,tipe:delta>0?'dapat':'tukar',poin:delta,keterangan:ket,refId,waktu:Date.now()})}
 
 async function sell(t){
-  if(IS_PREVIEW){t.id=uid();t.noOrder='HW-'+String(S.transactions.length+1).padStart(4,'0');S.transactions.unshift(t);mv(t,-1,'penjualan');return}
-  await F.runTransaction(db,async tx=>{const c=F.doc(db,'counters','orders'),s=await tx.get(c),n=(s.exists()?s.data().n:0)+1,r=F.doc(F.collection(db,'transactions'));
-    t.noOrder='HW-'+String(n).padStart(4,'0');tx.set(c,{n});tx.set(r,t);
+  if(IS_PREVIEW){const n=(po.tgl===today()?po.n:0)+1;po={n,tgl:today()};t.id=uid();t.noOrder='HW-'+String(n).padStart(4,'0');S.transactions.unshift(t);mv(t,-1,'penjualan');return}
+  await F.runTransaction(db,async tx=>{const c=F.doc(db,'counters','orders'),s=await tx.get(c),d=s.exists()?s.data():{},n=(d.tgl===today()?d.n:0)+1,r=F.doc(F.collection(db,'transactions'));
+    t.noOrder='HW-'+String(n).padStart(4,'0');tx.set(c,{n,tgl:today()});tx.set(r,t);
     t.pakai.forEach(u=>{tx.update(F.doc(db,'ingredients',u.bahanId),{stok:F.increment(-u.qty)});tx.set(F.doc(F.collection(db,'stock_movements')),{bahanId:u.bahanId,tipe:'penjualan',qty:-u.qty,refId:t.noOrder,oleh:me.nama,waktu:t.waktu})})})}
 
 let seenWait=new Set(),waitInit=false,seenLow=new Set(),lowInit=false,orderSt={},custInit=false;
@@ -1264,7 +1264,7 @@ const RG=[['antrian','Reset antrian hari ini','Nomor antrian kembali ke A-001. P
 const resetCard=()=>`<div class="card" style="max-width:540px;margin-top:14px;border-color:var(--er)"><div class="b" style="color:var(--er)">Reset Data</div><div class="mu" style="margin:4px 0 10px">Hapus data uji atau mulai periode baru. Pengaturan toko dan akun Admin tidak ikut terhapus.</div><button class="btn s d" onclick="A.rsf()">Buka Menu Reset</button></div>`;
 A.rsf=()=>modal(`<div class="b" style="color:var(--er);font-size:16px">Reset Data</div><div class="mu" style="margin-bottom:8px">Pilih data yang akan dihapus permanen.</div>${RG.map(g=>`<label style="display:flex;gap:10px;align-items:flex-start;margin:8px 0;color:var(--tx);font-size:13px"><input type="checkbox" class="rk" value="${g[0]}" style="width:18px;height:18px;flex:none;margin-top:2px"><span><b>${g[1]}</b><br><span class="mu">${g[2]}</span></span></label>`).join('')}<label>Ketik <b>RESET</b> untuk konfirmasi</label><input id="rf" autocomplete="off"><div class="row" style="margin-top:14px"><button class="btn o" onclick="A.x()">Batal</button><button class="btn d" style="flex:1" onclick="A.rsx()">Hapus Data Terpilih</button></div>`);
 const wipe=async c=>{if(IS_PREVIEW){S[c]=[];return}const sn=await F.getDocs(F.collection(db,c));let b=F.writeBatch(db),n=0;for(const d of sn.docs){b.delete(F.doc(db,c,d.id));if(++n%400===0){await b.commit();b=F.writeBatch(db)}}await b.commit()};
-const dctr=async n=>{if(IS_PREVIEW){if(n==='antrian')pq={n:0,tgl:''};return}await F.deleteDoc(F.doc(db,'counters',n))};
+const dctr=async n=>{if(IS_PREVIEW){if(n==='antrian')pq={n:0,tgl:''};if(n==='orders')po={n:0,tgl:''};return}await F.deleteDoc(F.doc(db,'counters',n))};
 A.rsx=async()=>{const sel=[...document.querySelectorAll('#md .rk:checked')].map(x=>x.value);
   if(!sel.length)return toast('Pilih data yang ingin direset');if($('rf').value.trim()!=='RESET')return toast('Ketik RESET untuk konfirmasi');
   if(await run(async()=>{for(const k of sel){if(k==='antrian'){for(const o of S.orders.filter(o=>['menunggu','diproses','siap'].includes(o.status)))await save('orders',{status:'batal'},o.id);await dctr('antrian')}
