@@ -710,12 +710,12 @@ prod(){const tm=S.settings.targetMarginPersen||60;
     return head('Produk & Resep','Atur harga jual, resep HPP, dan opsi varian (cup, gula, es, add-on)')+tabBar+`
     <div class="row" style="flex-wrap:wrap"><button class="btn a" onclick="A.mfMod()">+ Tambah Grup Opsi</button>${!S.modifiers.length?`<button class="btn o" onclick="A.mTpl()">Buat Template (Cup, Gula, Es, Add-on)</button>`:''}</div>
     <div class="mu" style="margin-top:8px">Buat grup opsi sekali (misal Ukuran Cup, Level Gula, Level Es, Add-on), lalu centang grup tersebut pada produk yang diinginkan. Penyesuaian bahan memakai <b>persentase (%)</b> atau ganti/tambah bahan otomatis menghitung HPP &amp; stok.</div>
-    <div class="g g3" style="margin-top:14px">${S.modifiers.length?S.modifiers.map(g=>`<div class="card">
+    <div class="g g3" style="margin-top:14px">${S.modifiers.length?S.modifiers.map(g=>{const cnt=S.products.filter(p=>(p.opsiIds||[]).includes(g.id)).length;return`<div class="card">
       <div class="row sp"><b>${esc(g.nama)}</b><span class="bd ${g.aktif!==false?'ok':'er'}">${g.aktif!==false?'Aktif':'Nonaktif'}</span></div>
-      <div class="mu">${g.tipe==='multi'?'Pilih Banyak (Opsional)':'Pilih Satu (Wajib)'} &#183; ${(g.pilihan||[]).length} pilihan</div>
+      <div class="mu">${g.tipe==='multi'?'Pilih Banyak (Opsional)':'Pilih Satu (Wajib)'} &#183; ${(g.pilihan||[]).length} pilihan &#183; <b style="color:var(--ac)">Dipakai ${cnt} menu</b></div>
       <div style="margin:8px 0">${(g.pilihan||[]).map(c=>`<div class="ln" style="padding:7px 4px"><div class="row sp"><span><b>${esc(c.nama)}</b>${c.isDefault&&g.tipe!=='multi'?' <span class="bd in">Default</span>':''}</span><b>${c.harga>0?'+'+R(c.harga):'Gratis'}</b></div>${(c.aturan||[]).length?`<div class="mu" style="font-size:11px;margin-top:2px">${c.aturan.map(r=>ruleText(r)).join(' &#183; ')}</div>`:'<div class="mu" style="font-size:11px">Tanpa ubah bahan</div>'}</div>`).join('')}</div>
-      <div class="row"><button class="btn s o" onclick="A.mfMod('${g.id}')">Edit</button><button class="btn s d" onclick="A.del('modifiers','${g.id}')">Hapus</button></div>
-    </div>`).join(''):em('Belum ada grup opsi varian. Klik "+ Tambah Grup Opsi" atau "Buat Template" untuk memulai.')}</div>`;
+      <div class="row" style="flex-wrap:wrap"><button class="btn s a" onclick="A.mAssign('${g.id}')">Pasang ke Menu</button><button class="btn s o" onclick="A.mfMod('${g.id}')">Edit</button><button class="btn s d" onclick="A.del('modifiers','${g.id}')">Hapus</button></div>
+    </div>`}).join(''):em('Belum ada grup opsi varian. Klik "+ Tambah Grup Opsi" atau "Buat Template" untuk memulai.')}</div>`;
   }
   return head('Produk & Resep','Atur harga jual, resep HPP, dan poin penukaran')+tabBar+`<div class="row" style="flex-wrap:wrap"><button class="btn a" onclick="A.pf()">+ Tambah Produk</button><button class="btn o" onclick="A.impModal('prod')">${ic('upload',15)} Import File</button></div><div class="g g3" style="margin-top:14px">${S.products.length?S.products.map(p=>{const h=hpp(p),m=p.hargaJual?(p.hargaJual-h)/p.hargaJual*100:0,pm=prodMods(p);
   return`<div class="card">${p.gambar?`<div class="th hi" onclick="A.imgPrev('${p.id}')"><img src="${p.gambar}" alt="${esc(p.nama)}"></div>`:''}<div class="row sp"><b>${esc(p.nama)}</b><span class="bd ${m>=tm?'ok':m>=tm/2?'wn':'er'}">${m.toFixed(0)}%</span></div><div class="mu">${esc(p.kategori)}${p.aktif===false?' &#183; nonaktif':''}${p.hargaPoin>0?` &#183; <b style="color:var(--ac)">${p.hargaPoin} Poin</b>`:''}${pm.length?` &#183; <span class="bd in">${pm.length} Opsi</span>`:''}</div><div class="row sp ln"><span class="mu">Harga jual</span><b>${R(p.hargaJual)}</b></div><div class="row sp"><span class="mu">HPP</span><b>${R(h)}</b></div><div class="row sp"><span class="mu">Saran harga (${tm}%)</span><b>${R(h/(1-tm/100))}</b></div><div class="mu" style="margin:8px 0">${(p.resep||[]).map(r=>`${r.qty}${ig(r.bahanId)?.satuan||''} ${esc(ig(r.bahanId)?.nama||'?')}`).join(', ')}</div><div class="row"><button class="btn s o" onclick="A.pf('${p.id}')">Edit</button><button class="btn s d" onclick="A.del('products','${p.id}')">Hapus</button></div></div>`}).join(''):em('Belum ada produk. Tambahkan produk pertama Anda.')}</div>`},
@@ -1137,31 +1137,52 @@ A.mfs=async id=>{
   if(tipe==='single'&&!pilihan.some(c=>c.isDefault))pilihan[0].isDefault=true;
   if(await run(()=>save('modifiers',{nama,tipe,aktif,pilihan},id||undefined))){A.x();toast('Grup opsi disimpan')};
 };
+A.mAssign=gid=>{const g=mdg(gid);if(!g)return;
+  modal(`<div class="b" style="font-size:16px">Pasang "${esc(g.nama)}" ke Menu</div>
+  <div class="mu" style="margin:4px 0 10px">Centang menu yang akan menampilkan pilihan <b>${esc(g.nama)}</b> saat dipilih pelanggan/kasir.</div>
+  <div class="row" style="margin-bottom:8px"><button type="button" class="btn s o" onclick="document.querySelectorAll('#md .ma_p').forEach(x=>x.checked=true)">Pilih Semua</button><button type="button" class="btn s" onclick="document.querySelectorAll('#md .ma_p').forEach(x=>x.checked=false)">Kosongkan</button></div>
+  <div style="max-height:50vh;overflow-y:auto;border:1px solid var(--bd);border-radius:12px;padding:8px 12px">${S.products.length?S.products.map(p=>`<label style="display:flex;gap:8px;align-items:center;margin:6px 0;color:var(--tx);font-size:13px"><input type="checkbox" class="ma_p" value="${esc(p.id)}" ${(p.opsiIds||[]).includes(gid)?'checked':''} style="width:17px;height:17px;flex:none"><span><b>${esc(p.nama)}</b> <span class="mu">&#183; ${esc(p.kategori)}</span></span></label>`).join(''):em('Belum ada produk')}</div>
+  ${btns(`A.mAssignSave('${gid}')`)}`);
+};
+A.mAssignSave=async gid=>{
+  const picked=new Set([...document.querySelectorAll('#md .ma_p:checked')].map(x=>x.value));
+  if(await run(async()=>{
+    for(const p of S.products){
+      const cur=p.opsiIds||[],has=cur.includes(gid),want=picked.has(p.id);
+      if(want&&!has)await save('products',{opsiIds:[...cur,gid]},p.id);
+      else if(!want&&has)await save('products',{opsiIds:cur.filter(x=>x!==gid)},p.id);
+    }
+  })){A.x();toast('Opsi berhasil dipasang ke menu terpilih')};
+};
 A.mTpl=async()=>{
-  const findIg=kw=>S.ingredients.find(g=>g.nama.toLowerCase().includes(kw))?.id||'';
-  const gula=findIg('gula')||findIg('aren')||findIg('sirup'),kopi=findIg('kopi')||findIg('espresso'),es=findIg('es');
+  const gulaIds=S.ingredients.filter(g=>/gula|aren|sirup|syrup|sugar/i.test(g.nama)).map(g=>g.id);
+  const esIds=S.ingredients.filter(g=>/\bes\b|ice/i.test(g.nama)).map(g=>g.id);
+  const kopi=S.ingredients.find(g=>/kopi|espresso/i.test(g.nama))?.id||'';
+  const cupReg=S.ingredients.find(g=>/cup/i.test(g.nama)&&/12|14|16|reg|kecil|small|m\b/i.test(g.nama))?.id||'';
+  const cupLrg=S.ingredients.find(g=>/cup/i.test(g.nama)&&/18|20|22|large|besar|jumbo|l\b/i.test(g.nama))?.id||'';
+  const pctRules=(ids,n)=>ids.map(id=>({jenis:'pct_item',bahanId:id,nilai:n}));
   const tpl=[
     {nama:'Ukuran Cup',tipe:'single',aktif:true,pilihan:[
       {nama:'Regular',harga:0,isDefault:true,aturan:[]},
-      {nama:'Large',harga:5000,isDefault:false,aturan:[{jenis:'pct_all',nilai:35}]}
+      {nama:'Large',harga:5000,isDefault:false,aturan:[{jenis:'pct_all',nilai:35},...(cupReg&&cupLrg?[{jenis:'swap',bahanId:cupReg,bahanKeId:cupLrg}]:[])]}
     ]},
     {nama:'Level Gula',tipe:'single',aktif:true,pilihan:[
       {nama:'Normal Sugar',harga:0,isDefault:true,aturan:[]},
-      {nama:'Less Sugar',harga:0,isDefault:false,aturan:gula?[{jenis:'pct_item',bahanId:gula,nilai:-50}]:[]},
-      {nama:'No Sugar',harga:0,isDefault:false,aturan:gula?[{jenis:'pct_item',bahanId:gula,nilai:-100}]:[]},
-      {nama:'Extra Sugar',harga:2000,isDefault:false,aturan:gula?[{jenis:'pct_item',bahanId:gula,nilai:50}]:[]}
+      {nama:'Less Sugar',harga:0,isDefault:false,aturan:pctRules(gulaIds,-50)},
+      {nama:'No Sugar',harga:0,isDefault:false,aturan:pctRules(gulaIds,-100)},
+      {nama:'Extra Sugar',harga:2000,isDefault:false,aturan:pctRules(gulaIds,50)}
     ]},
     {nama:'Level Es',tipe:'single',aktif:true,pilihan:[
       {nama:'Normal Ice',harga:0,isDefault:true,aturan:[]},
-      {nama:'Less Ice',harga:0,isDefault:false,aturan:es?[{jenis:'pct_item',bahanId:es,nilai:-50}]:[]},
-      {nama:'No Ice',harga:0,isDefault:false,aturan:es?[{jenis:'pct_item',bahanId:es,nilai:-100}]:[]}
+      {nama:'Less Ice',harga:0,isDefault:false,aturan:pctRules(esIds,-50)},
+      {nama:'No Ice',harga:0,isDefault:false,aturan:pctRules(esIds,-100)}
     ]},
     {nama:'Add-on / Extra',tipe:'multi',aktif:true,pilihan:[
       {nama:'Extra Shot Espresso',harga:6000,isDefault:false,aturan:kopi?[{jenis:'add',bahanId:kopi,nilai:9}]:[]}
     ]}
   ];
   await run(async()=>{for(const g of tpl)await save('modifiers',g)});
-  toast('Template grup opsi dibuat! Silakan sesuaikan bahan & harga bila perlu.');
+  toast('Template grup opsi dibuat! Klik "Pasang ke Menu" di tiap grup untuk menerapkannya.');
 };
 
 // ===== BAHAN, STOK MASUK, OPNAME =====
