@@ -732,7 +732,7 @@ masuk(){const f=mf,l=S.stock_movements.filter(m=>(f.t==='semua'||m.tipe===f.t)&&
   <div class="card" style="margin-top:14px"><div class="b">Filter Periode</div><div class="row" style="flex-wrap:wrap;margin-top:8px">${sel('A.mfm',f.m,[['hari','Per Tanggal'],['bulan','Per Bulan'],['tahun','Per Tahun'],['semua','Semua Waktu']])}${vin?`<div style="flex:1;min-width:150px">${vin}</div>`:''}${sel('A.mft',f.t,[['masuk','Stok Masuk'],['penyesuaian','Opname'],['penjualan','Penjualan'],['batal','Pembatalan'],['semua','Semua Tipe']])}</div></div>
   <div class="g g3" style="margin-top:14px">${[['Kali Stok Masuk',inn.length],['Total Pembelian',R(sum(inn,'totalHarga'))],['Jumlah Catatan',l.length]].map(c=>`<div class="qa"><div class="mu">${c[0]}</div><div class="b" style="font-size:18px;margin-top:4px">${c[1]}</div></div>`).join('')}</div>
   ${Object.keys(bm).length?`<div class="card ov" style="margin-top:14px"><div class="b" style="margin-bottom:8px">Ringkasan Stok Masuk per Bahan</div>${tbl(['Bahan','Qty Masuk','Total Pembelian'],Object.entries(bm).map(e=>[ig(e[0])?.nama||'-',+e[1].q.toFixed(1)+' '+(ig(e[0])?.satuan||''),R(e[1].h)]),[1,2])}</div>`:''}
-  <div class="card" style="margin-top:14px"><div class="b" style="margin-bottom:8px">Riwayat Pergerakan Stok</div>${l.length?`<div class="ov"><table><thead><tr><th>Waktu</th><th>Bahan</th><th>Tipe</th><th class="r">Qty</th><th class="r">Harga</th><th class="r">Aksi</th></tr></thead><tbody>${l.slice(0,200).map(m=>`<tr><td>${new Date(m.waktu).toLocaleString('id-ID')}</td><td>${esc(ig(m.bahanId)?.nama||'-')}</td><td><span class="bd ${m.tipe==='masuk'?'ok':m.tipe==='penyesuaian'?'in':m.tipe==='batal'?'wn':'er'}">${esc(m.tipe)}</span></td><td class="r">${m.qty>0?'+':''}${+m.qty.toFixed(1)} ${esc(ig(m.bahanId)?.satuan||'')}</td><td class="r">${m.totalHarga?R(m.totalHarga):'-'}</td><td class="r"><div class="row" style="justify-content:flex-end;gap:6px"><button class="btn s o" onclick="A.mve('${m.id}')">Edit</button><button class="btn s d" onclick="A.mvd('${m.id}')">Hapus</button></div></td></tr>`).join('')}</tbody></table></div>`:em('Tidak ada data pada periode ini')}</div>`},
+  <div class="card" style="margin-top:14px"><div class="b" style="margin-bottom:8px">Riwayat Pergerakan Stok</div>${l.length?`<div class="ov"><table><thead><tr><th>Waktu</th><th>Bahan</th><th>Tipe</th><th>Sumber Dana</th><th class="r">Qty</th><th class="r">Harga</th><th class="r">Aksi</th></tr></thead><tbody>${l.slice(0,200).map(m=>`<tr><td>${new Date(m.waktu).toLocaleString('id-ID')}</td><td>${esc(ig(m.bahanId)?.nama||'-')}</td><td><span class="bd ${m.tipe==='masuk'?'ok':m.tipe==='penyesuaian'?'in':m.tipe==='batal'?'wn':'er'}">${esc(m.tipe)}</span></td><td>${m.tipe==='masuk'?`<span class="bd ${m.sumberDana==='pribadi'?'wn':'in'}">${m.sumberDana==='pribadi'?'Dana Pribadi':'Kas Toko'}</span>`:'-'}</td><td class="r">${m.qty>0?'+':''}${+m.qty.toFixed(1)} ${esc(ig(m.bahanId)?.satuan||'')}</td><td class="r">${m.totalHarga?R(m.totalHarga):'-'}</td><td class="r"><div class="row" style="justify-content:flex-end;gap:6px"><button class="btn s o" onclick="A.mve('${m.id}')">Edit</button><button class="btn s d" onclick="A.mvd('${m.id}')">Hapus</button></div></td></tr>`).join('')}</tbody></table></div>`:em('Tidak ada data pada periode ini')}</div>`},
 
 hist(){const l=S.transactions.filter(t=>day(t.waktu)===today());
   return head('Riwayat Pemesanan','Ketuk transaksi untuk melihat atau mencetak ulang struk (direset otomatis setiap hari)')+`<div class="mu">Menampilkan riwayat pemesanan hari ini (${new Date().toLocaleDateString('id-ID')})</div><div class="card" style="margin-top:14px">${l.length?l.map(t=>`<div class="ln row sp" style="cursor:pointer" onclick="A.rcp('${t.id}')"><div><div class="b">${t.noOrder} ${t.status==='batal'?'<span class="bd er">Batal</span>':''} ${t.memberUser?`<span class="bd in">@${esc(t.memberUser)}</span>`:''}</div><div class="mu">${jam(t.waktu)} &#183; ${t.metode} &#183; ${esc(t.kasir)}</div></div><b>${R(t.total)}</b></div>`).join(''):em('Belum ada riwayat pemesanan hari ini')}</div>`},
@@ -741,7 +741,15 @@ rep(){const d=repData();return head('Laporan Keuangan','Analisis penjualan, laba
   <div class="g" style="margin-top:14px;grid-template-columns:repeat(auto-fit,minmax(290px,1fr))"><div class="card ov"><div class="b" style="margin-bottom:8px">Per Metode Pembayaran</div>${tbl(['Metode','Transaksi','Total'],tM(d),[1,2])}</div><div class="card ov"><div class="b" style="margin-bottom:8px">Penjualan per Produk</div>${tbl(['Produk','Qty','Omzet','Laba'],tP(d),[1,2,3])}</div><div class="card ov"><div class="b" style="margin-bottom:8px">Pemakaian Bahan</div>${tbl(['Bahan','Terpakai'],tB(d),[1])}</div></div>`},
 
 keu(){const d=keuData(),kats=['semua',...new Set(S.finances.map(f=>f.kategori).filter(Boolean))];
-  const cards=[['Laba Bersih Estimasi',R(d.labaBersih),'Laba kotor + masuk lain - biaya ops',1],['Arus Kas Bersih',R(d.arusKas),'Omzet + masuk lain - beli bahan - biaya ops',0],['Omzet Penjualan',R(d.omzet),d.trCount+' transaksi selesai',0],['Pemasukan Lainnya',R(d.masukLain),'Catatan pemasukan manual',0],['Pengeluaran Operasional',R(d.keluarOps),'Gaji, listrik, sewa, dll',0],['Pembelian Bahan Baku',R(d.beliBahan),'Otomatis dari Stok Masuk',0]];
+  const cards=[
+    ['Laba Bersih Estimasi',R(d.labaBersih),'Laba kotor + masuk lain - biaya ops',1],
+    ['Arus Kas Bersih (Kas Toko)',R(d.arusKas),`Dari Kas Toko (Dana Pribadi: ${R(d.danaPribadi)})`,0],
+    ['Nilai Stok Bahan Tersisa',R(d.nilaiStok),'Aset stok bahan baku saat ini',0],
+    ['Omzet Penjualan',R(d.omzet),d.trCount+' transaksi selesai',0],
+    ['Pemasukan Lainnya',R(d.masukLain),'Catatan pemasukan manual',0],
+    ['Pengeluaran Operasional',R(d.keluarOps),`Kas Toko: ${R(d.keluarOpsKas)} · Pribadi: ${R(d.keluarOpsPribadi)}`,0],
+    ['Pembelian Bahan Baku',R(d.beliBahan),`Kas Toko: ${R(d.beliBahanKas)} · Pribadi: ${R(d.beliBahanPribadi)}`,0]
+  ];
   const maxKat=Math.max(1,...d.katKeluar.map(x=>x[1]));
   return head('Manajemen Keuangan','Arus kas, pemasukan lain, pengeluaran operasional, dan laba bersih Haswah')+`
   <div class="row" style="flex-wrap:wrap;gap:8px">
@@ -760,7 +768,7 @@ keu(){const d=keuData(),kats=['semua',...new Set(S.finances.map(f=>f.kategori).f
   </div>
   <div class="g g3" style="margin-top:14px">${cards.map(c=>`<div class="qa ${c[3]?'pri':''}"><div class="mu">${c[0]}</div><div class="b" style="font-size:19px;margin-top:3px">${c[1]}</div><div class="mu" style="margin-top:3px;font-size:11px">${c[2]}</div></div>`).join('')}</div>
   ${d.katKeluar.length?`<div class="card" style="margin-top:14px"><div class="b" style="margin-bottom:8px">Ringkasan Pengeluaran Operasional per Kategori</div>${d.katKeluar.map(([k,v])=>`<div class="ln"><div class="row sp"><span>${esc(k)}</span><b>${R(v)} <span class="mu">(${d.keluarOps?Math.round(v/d.keluarOps*100):0}%)</span></b></div><div class="pg"><i style="width:${Math.round(v/maxKat*100)}%;background:var(--er)"></i></div></div>`).join('')}</div>`:''}
-  <div class="card" style="margin-top:14px"><div class="row sp" style="margin-bottom:8px"><span class="b">Buku Kas &amp; Catatan Keuangan (${d.list.length})</span></div>${d.list.length?`<div class="ov"><table><thead><tr><th>Tanggal</th><th>Tipe</th><th>Kategori</th><th>Keterangan</th><th>Metode</th><th class="r">Nominal</th><th class="r">Aksi</th></tr></thead><tbody>${d.list.map(f=>`<tr><td>${new Date(f.waktu).toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'})}</td><td><span class="bd ${f.tipe==='masuk'?'ok':'er'}">${f.tipe==='masuk'?'Pemasukan':'Pengeluaran'}</span></td><td><b>${esc(f.kategori||'-')}</b></td><td>${esc(f.keterangan||'-')}</td><td>${esc(f.metode||'Tunai')}</td><td class="r"><b style="color:var(--${f.tipe==='masuk'?'ok':'er'})">${f.tipe==='masuk'?'+':'-'}${R(f.nominal)}</b></td><td class="r"><div class="row" style="justify-content:flex-end;gap:6px"><button class="btn s o" onclick="A.kfMod('${f.id}')">Edit</button><button class="btn s d" onclick="A.del('finances','${f.id}')">Hapus</button></div></td></tr>`).join('')}</tbody></table></div>`:em('Belum ada catatan keuangan pada periode ini')}</div>`},
+  <div class="card" style="margin-top:14px"><div class="row sp" style="margin-bottom:8px"><span class="b">Buku Kas &amp; Catatan Keuangan (${d.list.length})</span></div>${d.list.length?`<div class="ov"><table><thead><tr><th>Tanggal</th><th>Tipe</th><th>Kategori</th><th>Keterangan</th><th>Sumber Dana</th><th>Metode</th><th class="r">Nominal</th><th class="r">Aksi</th></tr></thead><tbody>${d.list.map(f=>`<tr><td>${new Date(f.waktu).toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'})}</td><td><span class="bd ${f.tipe==='masuk'?'ok':'er'}">${f.tipe==='masuk'?'Pemasukan':'Pengeluaran'}</span></td><td><b>${esc(f.kategori||'-')}</b></td><td>${esc(f.keterangan||'-')}</td><td>${f.tipe==='keluar'?`<span class="bd ${f.sumberDana==='pribadi'?'wn':'in'}">${f.sumberDana==='pribadi'?'Dana Pribadi':'Kas Toko'}</span>`:'-'}</td><td>${esc(f.metode||'Tunai')}</td><td class="r"><b style="color:var(--${f.tipe==='masuk'?'ok':'er'})">${f.tipe==='masuk'?'+':'-'}${R(f.nominal)}</b></td><td class="r"><div class="row" style="justify-content:flex-end;gap:6px"><button class="btn s o" onclick="A.kfMod('${f.id}')">Edit</button><button class="btn s d" onclick="A.del('finances','${f.id}')">Hapus</button></div></td></tr>`).join('')}</tbody></table></div>`:em('Belum ada catatan keuangan pada periode ini')}</div>`},
 
 fav(){const d=favData(),kats=['Semua',...new Set([...S.products.map(p=>p.kategori),...d.all.map(x=>x.kategori)].filter(Boolean))];
   const top5=d.all.slice(0,5),maxQ=Math.max(1,...top5.map(x=>x.qty)),maxKat=Math.max(1,...d.katList.map(x=>x.qty));
@@ -856,15 +864,22 @@ const monthRange=ym=>{if(!ym)return'Semua Waktu';const[y,m]=ym.split('-').map(Nu
 const keuData=()=>{
   const m=kf.m,trM=done().filter(t=>!m||day(t.waktu).startsWith(m));
   const finM=S.finances.filter(f=>!m||day(f.waktu).startsWith(m));
-  const beliBahan=sum(S.stock_movements.filter(x=>x.tipe==='masuk'&&(!m||day(x.waktu).startsWith(m))),'totalHarga');
+  const beliList=S.stock_movements.filter(x=>x.tipe==='masuk'&&(!m||day(x.waktu).startsWith(m)));
+  const beliBahan=sum(beliList,'totalHarga');
+  const beliBahanKas=sum(beliList.filter(x=>x.sumberDana!=='pribadi'),'totalHarga');
+  const beliBahanPribadi=sum(beliList.filter(x=>x.sumberDana==='pribadi'),'totalHarga');
   const omzet=sum(trM,'total'),labaKotor=sum(trM,'laba');
   const masukLain=sum(finM.filter(f=>f.tipe==='masuk'),'nominal');
-  const keluarOps=sum(finM.filter(f=>f.tipe==='keluar'),'nominal');
+  const keluarList=finM.filter(f=>f.tipe==='keluar');
+  const keluarOps=sum(keluarList,'nominal');
+  const keluarOpsKas=sum(keluarList.filter(f=>f.sumberDana!=='pribadi'),'nominal');
+  const keluarOpsPribadi=sum(keluarList.filter(f=>f.sumberDana==='pribadi'),'nominal');
+  const nilaiStok=S.ingredients.reduce((s,i)=>s+Math.max(0,i.stok||0)*(i.hargaPerSatuan||0),0);
   const katMap={};
-  finM.filter(f=>f.tipe==='keluar').forEach(f=>{const k=f.kategori||'Lainnya';katMap[k]=(katMap[k]||0)+(+f.nominal||0)});
+  keluarList.forEach(f=>{const k=f.kategori||'Lainnya';katMap[k]=(katMap[k]||0)+(+f.nominal||0)});
   const katKeluar=Object.entries(katMap).sort((a,b)=>b[1]-a[1]);
   const list=finM.filter(f=>(kf.t==='semua'||f.tipe===kf.t)&&(kf.kat==='semua'||(f.kategori||'Lainnya')===kf.kat)).sort((a,b)=>b.waktu-a.waktu);
-  return{trCount:trM.length,omzet,labaKotor,beliBahan,masukLain,keluarOps,labaBersih:labaKotor+masukLain-keluarOps,arusKas:omzet+masukLain-beliBahan-keluarOps,katKeluar,list,finM};
+  return{trCount:trM.length,omzet,labaKotor,beliBahan,beliBahanKas,beliBahanPribadi,masukLain,keluarOps,keluarOpsKas,keluarOpsPribadi,danaPribadi:beliBahanPribadi+keluarOpsPribadi,nilaiStok,labaBersih:labaKotor+masukLain-keluarOps,arusKas:omzet+masukLain-beliBahanKas-keluarOpsKas,katKeluar,list,finM};
 };
 
 A.kfm=v=>{kf.m=v;view()};A.kft=v=>{kf.t=v;view()};A.kfk=v=>{kf.kat=v;view()};
@@ -872,23 +887,24 @@ A.kfMod=(id,defTipe)=>{const f=id?S.finances.find(x=>x.id===id):null;
   const tipe=f?f.tipe:(defTipe||'keluar'),tgl=f?day(f.waktu):(kf.m&&kf.m!==today().slice(0,7)?kf.m+'-01':today());
   const cats=['Gaji Karyawan','Listrik & Air','Sewa Tempat','Gas & Perlengkapan','Kemasan / Cup','Promosi & Iklan','Perawatan Alat','Transportasi','Modal / Tambah Kas','Pendapatan Lainnya','Lainnya'];
   modal(`<div class="b" style="font-size:16px">${f?'Edit':'Catat'} Keuangan</div>
-  <label>Tipe Transaksi</label><select id="kf_t"><option value="keluar" ${tipe==='keluar'?'selected':''}>Pengeluaran (Kas Keluar)</option><option value="masuk" ${tipe==='masuk'?'selected':''}>Pemasukan (Kas Masuk)</option></select>
+  <label>Tipe Transaksi</label><select id="kf_t" onchange="if($('kf_sd_wrap'))$('kf_sd_wrap').style.display=this.value==='keluar'?'block':'none'"><option value="keluar" ${tipe==='keluar'?'selected':''}>Pengeluaran (Kas Keluar)</option><option value="masuk" ${tipe==='masuk'?'selected':''}>Pemasukan (Kas Masuk)</option></select>
   <label>Tanggal</label><input id="kf_d" type="date" value="${esc(tgl)}">
   <label>Kategori</label><input id="kf_k" value="${esc(f?.kategori||'')}" list="kf_kl" placeholder="Contoh: Listrik & Air, Gaji, Modal"><datalist id="kf_kl">${cats.map(c=>`<option>${c}</option>`).join('')}</datalist>
   <label>Keterangan</label><input id="kf_n" value="${esc(f?.keterangan||'')}" placeholder="Catatan singkat transaksi">
   <div class="row"><div style="flex:1"><label>Nominal (Rp)</label><input id="kf_v" type="number" min="0" value="${f?.nominal||''}"></div><div style="flex:1"><label>Metode</label><select id="kf_m">${['Tunai','Transfer','QRIS'].map(m=>`<option ${(f?.metode||'Tunai')===m?'selected':''}>${m}</option>`).join('')}</select></div></div>
+  <div id="kf_sd_wrap" style="display:${tipe==='keluar'?'block':'none'}"><label>Sumber Dana</label><select id="kf_sd"><option value="toko" ${f?.sumberDana!=='pribadi'?'selected':''}>Kas Toko (Hasil Jualan)</option><option value="pribadi" ${f?.sumberDana==='pribadi'?'selected':''}>Dana Pribadi / Modal Luar (Tidak memotong Kas Toko)</option></select></div>
   ${btns(`A.kfs('${id||''}')`)}`)};
 
-A.kfs=async id=>{const tipe=$('kf_t').value,tgl=$('kf_d').value,kategori=$('kf_k').value.trim()||'Lainnya',keterangan=$('kf_n').value.trim(),nominal=+$('kf_v').value,metode=$('kf_m').value;
+A.kfs=async id=>{const tipe=$('kf_t').value,tgl=$('kf_d').value,kategori=$('kf_k').value.trim()||'Lainnya',keterangan=$('kf_n').value.trim(),nominal=+$('kf_v').value,metode=$('kf_m').value,sumberDana=tipe==='keluar'&&$('kf_sd')?$('kf_sd').value:'toko';
   if(!tgl)return toast('Tanggal wajib diisi');if(!(nominal>0))return toast('Nominal harus lebih dari 0');
   const old=id?S.finances.find(x=>x.id===id):null;
   const waktu=old&&day(old.waktu)===tgl?old.waktu:new Date(tgl+'T12:00:00').getTime();
-  const o={tipe,kategori,keterangan,nominal,metode,waktu,oleh:me.nama};
+  const o={tipe,kategori,keterangan,nominal,metode,sumberDana,waktu,oleh:me.nama};
   if(await run(()=>save('finances',o,id||undefined))){A.x();toast(id?'Catatan keuangan diperbarui':'Catatan keuangan disimpan')}};
 
 A.kcsv=()=>{const d=keuData(),M=Math.round,cell=c=>{c=String(c??'');return/[";\r\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c},
-  rs=[[(S.settings.namaUsaha||'Haswah')+' - Manajemen Keuangan'],['Periode',monthRange(kf.m)],[],['RINGKASAN'],['Omzet Penjualan',M(d.omzet)],['Laba Kotor',M(d.labaKotor)],['Pemasukan Lainnya',M(d.masukLain)],['Pengeluaran Operasional',M(d.keluarOps)],['Pembelian Bahan Baku',M(d.beliBahan)],['Laba Bersih Estimasi',M(d.labaBersih)],['Arus Kas Bersih',M(d.arusKas)],[],
-  ['BUKU KAS & CATATAN KEUANGAN'],['Tanggal','Tipe','Kategori','Keterangan','Metode','Nominal'],...d.list.map(f=>[day(f.waktu),f.tipe==='masuk'?'Pemasukan':'Pengeluaran',f.kategori||'-',f.keterangan||'-',f.metode||'Tunai',M(f.nominal)])];
+  rs=[[(S.settings.namaUsaha||'Haswah')+' - Manajemen Keuangan'],['Periode',monthRange(kf.m)],[],['RINGKASAN'],['Omzet Penjualan',M(d.omzet)],['Laba Kotor',M(d.labaKotor)],['Pemasukan Lainnya',M(d.masukLain)],['Pengeluaran Operasional (Total)',M(d.keluarOps)],['Pengeluaran Operasional (Kas Toko)',M(d.keluarOpsKas)],['Pengeluaran Operasional (Dana Pribadi)',M(d.keluarOpsPribadi)],['Pembelian Bahan Baku (Total)',M(d.beliBahan)],['Pembelian Bahan Baku (Kas Toko)',M(d.beliBahanKas)],['Pembelian Bahan Baku (Dana Pribadi)',M(d.beliBahanPribadi)],['Nilai Stok Bahan Tersisa',M(d.nilaiStok)],['Laba Bersih Estimasi',M(d.labaBersih)],['Arus Kas Bersih (Kas Toko)',M(d.arusKas)],[],
+  ['BUKU KAS & CATATAN KEUANGAN'],['Tanggal','Tipe','Kategori','Keterangan','Sumber Dana','Metode','Nominal'],...d.list.map(f=>[day(f.waktu),f.tipe==='masuk'?'Pemasukan':'Pengeluaran',f.kategori||'-',f.keterangan||'-',f.tipe==='keluar'?(f.sumberDana==='pribadi'?'Dana Pribadi':'Kas Toko'):'-',f.metode||'Tunai',M(f.nominal)])];
   dl(new Blob(['\ufeff'+rs.map(r=>r.map(cell).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}),`keuangan-haswah_${kf.m||'semua'}.csv`)};
 
 const favData=()=>{
@@ -1190,10 +1206,10 @@ A.bf=id=>{const i=id?ig(id):{nama:'',satuan:'gr',stokMinimum:0,hargaPerSatuan:''
   modal(`<div class="b" style="font-size:16px">${id?'Edit':'Tambah'} Bahan</div><label>Nama bahan</label><input id="f1" value="${esc(i.nama)}"><label>Satuan</label><select id="f2">${['gr','ml','pcs'].map(s=>`<option ${s===i.satuan?'selected':''}>${s}</option>`).join('')}</select>${id?'':'<label>Stok awal</label><input id="f3" type="number" value="0">'}<label>Stok minimum</label><input id="f4" type="number" value="${i.stokMinimum}"><label>Harga per satuan (Rp)</label><input id="f5" type="number" step="any" value="${i.hargaPerSatuan}">${btns(`A.bs('${id||''}')`)}`)};
 A.bs=async id=>{const o={nama:$('f1').value.trim(),satuan:$('f2').value,stokMinimum:+$('f4').value||0,hargaPerSatuan:+$('f5').value||0};if(!o.nama)return toast('Nama bahan wajib diisi');if(!id)o.stok=+$('f3').value||0;if(await run(()=>save('ingredients',o,id||undefined)))A.x()};
 const opts=()=>S.ingredients.map(g=>`<option value="${g.id}">${esc(g.nama)} (${g.satuan}) &#183; stok ${+g.stok.toFixed(1)}</option>`).join('');
-A.sf=()=>modal(`<div class="b" style="font-size:16px">Stok Masuk (Pembelian)</div><label>Bahan</label><select id="f1">${opts()}</select><label>Jumlah masuk</label><input id="f2" type="number" step="any" min="0"><label>Total harga beli (Rp)</label><input id="f3" type="number" min="0">${btns('A.ss()')}`);
-A.ss=async()=>{const g=ig($('f1').value),n=+$('f2').value,tp=+$('f3').value;if(!g||!(n>0)||!(tp>=0)||$('f3').value==='')return toast('Lengkapi jumlah dan total harga');
+A.sf=()=>modal(`<div class="b" style="font-size:16px">Stok Masuk (Pembelian)</div><label>Bahan</label><select id="f1">${opts()}</select><label>Jumlah masuk</label><input id="f2" type="number" step="any" min="0"><label>Total harga beli (Rp)</label><input id="f3" type="number" min="0"><label>Sumber Dana</label><select id="f4"><option value="toko">Kas Toko (Hasil Jualan)</option><option value="pribadi">Dana Pribadi / Modal Luar (Tidak memotong Kas Toko)</option></select>${btns('A.ss()')}`);
+A.ss=async()=>{const g=ig($('f1').value),n=+$('f2').value,tp=+$('f3').value,sd=$('f4')?$('f4').value:'toko';if(!g||!(n>0)||!(tp>=0)||$('f3').value==='')return toast('Lengkapi jumlah dan total harga');
   const bs=Math.max(g.stok,0),o={hargaPerSatuan:(bs*g.hargaPerSatuan+tp)/(bs+n),stok:IS_PREVIEW?g.stok+n:F.increment(n)};
-  if(await run(async()=>{await save('ingredients',o,g.id);await addMv({bahanId:g.id,tipe:'masuk',qty:n,totalHarga:tp,oleh:me.nama,waktu:Date.now()})}))A.x()};
+  if(await run(async()=>{await save('ingredients',o,g.id);await addMv({bahanId:g.id,tipe:'masuk',qty:n,totalHarga:tp,sumberDana:sd,oleh:me.nama,waktu:Date.now()})}))A.x()};
 A.of=()=>modal(`<div class="b" style="font-size:16px">Opname / Penyesuaian Stok</div><label>Bahan</label><select id="f1">${opts()}</select><label>Stok fisik saat ini</label><input id="f2" type="number" step="any" min="0">${btns('A.os()')}`);
 A.os=async()=>{const g=ig($('f1').value),n=+$('f2').value;if(!g||$('f2').value===''||n<0)return toast('Isi stok fisik');
   if(await run(async()=>{await save('ingredients',{stok:n},g.id);await addMv({bahanId:g.id,tipe:'penyesuaian',qty:n-g.stok,oleh:me.nama,waktu:Date.now()})}))A.x()};
@@ -1203,6 +1219,7 @@ A.mve=id=>{const m=S.stock_movements.find(x=>x.id===id);if(!m)return;const isIn=
   <label>Bahan</label><select id="f1">${S.ingredients.map(g=>`<option value="${g.id}" ${g.id===m.bahanId?'selected':''}>${esc(g.nama)} (${g.satuan}) &#183; stok ${+g.stok.toFixed(1)}</option>`).join('')}</select>
   <label>${isIn?'Jumlah masuk':'Perubahan jumlah (+/-)'}</label><input id="f2" type="number" step="any" ${isIn?'min="0"':''} value="${m.qty}">
   ${isIn||m.totalHarga!==undefined?`<label>Total harga beli (Rp)</label><input id="f3" type="number" min="0" value="${m.totalHarga||0}">`:''}
+  ${isIn?`<label>Sumber Dana</label><select id="f5"><option value="toko" ${m.sumberDana!=='pribadi'?'selected':''}>Kas Toko (Hasil Jualan)</option><option value="pribadi" ${m.sumberDana==='pribadi'?'selected':''}>Dana Pribadi / Modal Luar</option></select>`:''}
   <label style="display:flex;gap:8px;align-items:flex-start;color:var(--tx);font-size:13px;margin-top:12px">
     <input type="checkbox" id="f4" checked style="width:17px;height:17px;flex:none;margin-top:2px">
     <span>Sesuaikan stok ${isIn?'& harga rata-rata ':''}bahan baku secara otomatis berdasarkan perubahan ini</span>
@@ -1232,7 +1249,7 @@ A.mvs=async id=>{const m=S.stock_movements.find(x=>x.id===id);if(!m)return;
         await save('ingredients',uNew,newG.id);
       }
     }
-    const upd={bahanId:newG.id,qty:n,...(isIn||tp!==undefined?{totalHarga:tp||0}:{})};
+    const upd={bahanId:newG.id,qty:n,...(isIn||tp!==undefined?{totalHarga:tp||0}:{}),...(isIn&&$('f5')?{sumberDana:$('f5').value}:{})};
     await save('stock_movements',upd,m.id);
   })){A.x();view();toast('Catatan stok berhasil diperbarui')}};
 
