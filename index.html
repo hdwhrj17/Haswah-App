@@ -742,7 +742,7 @@ hist(){const l=S.transactions.filter(t=>day(t.waktu)===today());
 
 rep(){const d=repData();return head('Laporan Keuangan','Analisis penjualan, laba kotor, pemakaian bahan, dan wasting')+`<div class="row" style="flex-wrap:wrap;max-width:480px"><input type="date" style="flex:1;min-width:140px" value="${d.a}" onchange="A.d1(this.value)"><input type="date" style="flex:1;min-width:140px" value="${d.b}" onchange="A.d2(this.value)"></div><div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="btn s" onclick="A.csv()">${ic('download',15)} Unduh CSV</button><button class="btn s a" onclick="A.pdf()">${ic('print',15)} Cetak PDF</button></div><div class="g g3" style="margin-top:14px">${sm(d).map((c,idx)=>`<div class="qa ${idx===0?'pri':''}"><div class="mu">${c[0]}</div><div class="b" style="font-size:18px;margin-top:4px">${c[1]}</div></div>`).join('')}</div>
   <div class="g" style="margin-top:14px;grid-template-columns:repeat(auto-fit,minmax(290px,1fr))"><div class="card ov"><div class="b" style="margin-bottom:8px">Per Metode Pembayaran</div>${tbl(['Metode','Transaksi','Total'],tM(d),[1,2])}</div><div class="card ov"><div class="b" style="margin-bottom:8px">Penjualan per Produk</div>${tbl(['Produk','Qty','Omzet','Laba'],tP(d),[1,2,3])}</div><div class="card ov"><div class="b" style="margin-bottom:8px">Pemakaian Bahan (Penjualan)</div>${tbl(['Bahan','Terpakai'],tB(d),[1])}</div><div class="card ov"><div class="row sp" style="margin-bottom:8px"><span class="b">Laporan Wasting (Terbuang)</span><span class="bd ${d.wl.length?'er':'ok'}">${d.wl.length} Catatan</span></div>${tbl(['Bahan','Terbuang','Nilai Rugi'],tW(d),[1,2])}</div></div>
-  ${d.wl.length?`<div class="card ov" style="margin-top:14px"><div class="b" style="margin-bottom:8px">Rincian Pencatatan Wasting (${d.wl.length})</div>${tbl(['Waktu','Bahan','Qty','Nilai Rugi','Alasan','Oleh'],d.wl.map(m=>[new Date(m.waktu).toLocaleString('id-ID'),ig(m.bahanId)?.nama||'-',+Math.abs(m.qty).toFixed(1)+' '+(ig(m.bahanId)?.satuan||''),R(m.totalHarga||0),m.keterangan||'-',m.oleh||'-']),[2,3])}</div>`:''}`},
+  ${d.wl.length?`<div class="card ov" style="margin-top:14px"><div class="b" style="margin-bottom:8px">Rincian Pencatatan Wasting (${d.wl.length})</div><div class="ov"><table><thead><tr><th>Waktu</th><th>Bahan</th><th class="r">Qty</th><th class="r">Nilai Rugi</th><th>Alasan</th><th>Oleh</th><th class="r">Aksi</th></tr></thead><tbody>${d.wl.map(m=>`<tr><td>${new Date(m.waktu).toLocaleString('id-ID')}</td><td>${esc(ig(m.bahanId)?.nama||'-')}</td><td class="r">${+Math.abs(m.qty).toFixed(1)} ${esc(ig(m.bahanId)?.satuan||'')}</td><td class="r">${R(m.totalHarga||0)}</td><td>${esc(m.keterangan||'-')}</td><td>${esc(m.oleh||'-')}</td><td class="r"><div class="row" style="justify-content:flex-end;gap:6px"><button class="btn s o" onclick="A.mve('${m.id}')">Edit</button><button class="btn s d" onclick="A.mvd('${m.id}')">Hapus</button></div></td></tr>`).join('')}</tbody></table></div></div>`:''}`},
 
 keu(){const d=keuData(),kats=['semua',...new Set(S.finances.map(f=>f.kategori).filter(Boolean))];
   const cards=[
@@ -1235,12 +1235,13 @@ A.of=()=>modal(`<div class="b" style="font-size:16px">Opname / Penyesuaian Stok<
 A.os=async()=>{const g=ig($('f1').value),n=+$('f2').value;if(!g||$('f2').value===''||n<0)return toast('Isi stok fisik');
   if(await run(async()=>{await save('ingredients',{stok:n},g.id);await addMv({bahanId:g.id,tipe:'penyesuaian',qty:n-g.stok,oleh:me.nama,waktu:Date.now()})}))A.x()};
 
-A.mve=id=>{const m=S.stock_movements.find(x=>x.id===id);if(!m)return;const isIn=m.tipe==='masuk';
-  modal(`<div class="b" style="font-size:16px">Edit ${isIn?'Stok Masuk':'Pergerakan Stok ('+esc(m.tipe)+')'}</div>
-  <label>Bahan</label><select id="f1">${S.ingredients.map(g=>`<option value="${g.id}" ${g.id===m.bahanId?'selected':''}>${esc(g.nama)} (${g.satuan}) &#183; stok ${+g.stok.toFixed(1)}</option>`).join('')}</select>
-  <label>${isIn?'Jumlah masuk':'Perubahan jumlah (+/-)'}</label><input id="f2" type="number" step="any" ${isIn?'min="0"':''} value="${m.qty}">
-  ${isIn||m.totalHarga!==undefined?`<label>Total harga beli (Rp)</label><input id="f3" type="number" min="0" value="${m.totalHarga||0}">`:''}
+A.mve=id=>{const m=S.stock_movements.find(x=>x.id===id);if(!m)return;const isIn=m.tipe==='masuk',isW=m.tipe==='wasting';
+  modal(`<div class="b" style="font-size:16px">Edit ${isIn?'Stok Masuk':isW?'Wasting (Bahan Terbuang)':'Pergerakan Stok ('+esc(m.tipe)+')'}</div>
+  <label>Bahan</label><select id="f1">${[...S.ingredients].sort((a,b)=>byName(a,b)).map(g=>`<option value="${g.id}" ${g.id===m.bahanId?'selected':''}>${esc(g.nama)} (${g.satuan}) &#183; stok ${+g.stok.toFixed(1)}</option>`).join('')}</select>
+  <label>${isIn?'Jumlah masuk':isW?'Jumlah terbuang':'Perubahan jumlah (+/-)'}</label><input id="f2" type="number" step="any" ${isIn||isW?'min="0"':''} value="${isW?Math.abs(m.qty):m.qty}">
+  ${isIn||isW||m.totalHarga!==undefined?`<label>${isW?'Nilai kerugian (Rp)':'Total harga beli (Rp)'}</label><input id="f3" type="number" min="0" value="${m.totalHarga||0}">`:''}
   ${isIn?`<label>Sumber Dana</label><select id="f5"><option value="toko" ${m.sumberDana!=='pribadi'?'selected':''}>Kas Toko (Hasil Jualan)</option><option value="pribadi" ${m.sumberDana==='pribadi'?'selected':''}>Dana Pribadi / Modal Luar</option></select>`:''}
+  ${isW?`<label>Alasan / Keterangan</label><input id="f6" list="wl" value="${esc(m.keterangan||'')}"><datalist id="wl"><option>Tumpah / Jatuh</option><option>Kadaluarsa / Basi</option><option>Salah Buat</option><option>Rusak</option></datalist>`:''}
   <label style="display:flex;gap:8px;align-items:flex-start;color:var(--tx);font-size:13px;margin-top:12px">
     <input type="checkbox" id="f4" checked style="width:17px;height:17px;flex:none;margin-top:2px">
     <span>Sesuaikan stok ${isIn?'& harga rata-rata ':''}bahan baku secara otomatis berdasarkan perubahan ini</span>
@@ -1248,8 +1249,8 @@ A.mve=id=>{const m=S.stock_movements.find(x=>x.id===id);if(!m)return;const isIn=
   ${btns(`A.mvs('${m.id}')`)}`)};
 
 A.mvs=async id=>{const m=S.stock_movements.find(x=>x.id===id);if(!m)return;
-  const isIn=m.tipe==='masuk',newG=ig($('f1').value),oldG=ig(m.bahanId),n=+$('f2').value,tp=$('f3')?+$('f3').value:m.totalHarga,adj=$('f4')?$('f4').checked:true;
-  if(!newG||!isFinite(n)||(isIn&&!(n>0))||(isIn&&(!isFinite(tp)||tp<0||$('f3').value==='')))return toast('Lengkapi jumlah dan harga dengan benar');
+  const isIn=m.tipe==='masuk',isW=m.tipe==='wasting',newG=ig($('f1').value),oldG=ig(m.bahanId),rawN=+$('f2').value,n=isW?-Math.abs(rawN):rawN,tp=$('f3')?+$('f3').value:m.totalHarga,adj=$('f4')?$('f4').checked:true;
+  if(!newG||!isFinite(rawN)||((isIn||isW)&&!(rawN>0))||(isIn&&(!isFinite(tp)||tp<0||$('f3').value==='')))return toast('Lengkapi jumlah dan harga dengan benar');
   if(await run(async()=>{
     if(adj){
       if(oldG&&oldG.id===newG.id){
@@ -1270,7 +1271,7 @@ A.mvs=async id=>{const m=S.stock_movements.find(x=>x.id===id);if(!m)return;
         await save('ingredients',uNew,newG.id);
       }
     }
-    const upd={bahanId:newG.id,qty:n,...(isIn||tp!==undefined?{totalHarga:tp||0}:{}),...(isIn&&$('f5')?{sumberDana:$('f5').value}:{})};
+    const upd={bahanId:newG.id,qty:n,...(isIn||isW||tp!==undefined?{totalHarga:tp||0}:{}),...(isIn&&$('f5')?{sumberDana:$('f5').value}:{}),...(isW&&$('f6')?{keterangan:$('f6').value.trim()||'Wasting'}:{})};
     await save('stock_movements',upd,m.id);
   })){A.x();view();toast('Catatan stok berhasil diperbarui')}};
 
