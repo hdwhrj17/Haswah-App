@@ -262,16 +262,19 @@ table{width:100%;border-collapse:collapse}td,th{padding:10px 8px;border-bottom:1
 .pub-num{width:24px;height:24px;border-radius:50%;background:#0B1D3D;color:#fff;font-size:10.5px;font-weight:700;display:grid;place-items:center;flex:none}
 .pub-price{display:inline-block;background:#0B1D3D;color:#fff;font-weight:700;font-size:12px;padding:3px 11px;border-radius:999px;flex:none}
 #app.dark .pub-price{background:var(--ac)}
-.pub-nav{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-.pub-nav a{text-decoration:none;color:var(--tx2);font-size:12.5px;font-weight:600;padding:6px 10px;border-radius:999px;transition:background .15s,color .15s;white-space:nowrap}
+.pub-right{display:flex;align-items:center;gap:8px;margin-left:auto;flex-wrap:wrap;justify-content:flex-end}
+.pub-nav{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.pub-nav a{display:inline-flex;align-items:center;gap:5px;text-decoration:none;color:var(--tx2);font-size:12.5px;font-weight:600;padding:6px 10px;border-radius:999px;transition:background .15s,color .15s;white-space:nowrap}
 .pub-nav a:hover{background:var(--sf);color:var(--ac)}
-@media(max-width:640px){.pub-top{flex-wrap:wrap;gap:8px}.pub-nav{order:3;width:100%;justify-content:center;border-top:1px solid var(--bd);padding-top:8px}}
+@media(max-width:640px){.pub-top{flex-wrap:wrap;gap:8px}.pub-right{width:100%;justify-content:space-between}.pub-nav{order:2;width:100%;justify-content:flex-end;border-top:1px solid var(--bd);padding-top:8px}}
 .pub-soc{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin:14px 0}
 .pub-soc a{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.12);color:#fff;text-decoration:none;font-size:12.5px;font-weight:600;border:1px solid rgba(255,255,255,.2);transition:background .15s}
 .pub-soc a:hover{background:rgba(255,255,255,.24)}
 .pub-foot{background:#0B1D3D;color:#fff;padding:22px 20px;text-align:center;font-size:12.5px}
 .pub-badge-open{display:inline-flex;align-items:center;gap:7px;padding:5px 13px;border-radius:999px;background:rgba(16,185,129,.18);border:1px solid rgba(52,211,153,.4);color:#A7F3D0;font-size:12px;font-weight:600;margin-bottom:14px}
+.pub-badge-open.closed{background:rgba(239,68,68,.2);border-color:rgba(248,113,113,.45);color:#FECACA}
 .pub-dot{width:7px;height:7px;border-radius:50%;background:#34D399;box-shadow:0 0 0 3px rgba(52,211,153,.25)}
+.pub-badge-open.closed .pub-dot{background:#F87171;box-shadow:0 0 0 3px rgba(248,113,113,.25)}
 .pub-stats{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:16px}
 .pub-stats span{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);padding:5px 12px;border-radius:999px;font-size:11.5px;font-weight:600;color:rgba(255,255,255,.92)}
 .pub-promo{background:linear-gradient(135deg,#0B1D3D,#163A70);color:#fff;border-radius:18px;padding:15px 18px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;box-shadow:0 8px 22px rgba(11,29,61,.15)}
@@ -413,7 +416,8 @@ const IC={
   lock:'<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
   ig:'<rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>',
   tiktok:'<path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/>',
-  pin:'<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>'
+  pin:'<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>',
+  info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>'
 };
 const ic=(n,z)=>`<svg class="ic" width="${z||19}" height="${z||19}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]||''}</svg>`;
 
@@ -637,6 +641,14 @@ const descOf=p=>{
   return f?f.desc:'Racikan minuman pilihan '+(p.kategori||'Haswah')+' dengan bahan berkualitas.';
 };
 const BEST_DEFAULT=['aren latte','matcha latte','caramel macchiato','strawberry matcha'];
+const outletStatus=()=>{
+  const lp=S.settings.lp||{},mode=lp.statusMode||'auto',open=lp.openTime||'09:00',close=lp.closeTime||'22:00';
+  const toM=t=>{const[h,m]=(t||'0:0').split(':').map(Number);return (h||0)*60+(m||0)};
+  const now=new Date(),cur=now.getHours()*60+now.getMinutes(),oM=toM(open),cM=toM(close);
+  let isOpen=mode==='open'?true:mode==='closed'?false:(oM<=cM?(cur>=oM&&cur<cM):(cur>=oM||cur<cM));
+  const hoursText=S.settings.jamBuka||`Setiap Hari · ${open.replace(':','.')} – ${close.replace(':','.')} WIB`;
+  return{isOpen,label:isOpen?'Sedang Buka':'Sedang Tutup',hoursText,open,close,mode};
+};
 const landingView=()=>{
   const live=S.products.filter(p=>p.aktif!==false);
   const src=[...(live.length?live:FALLBACK_MENU)].sort((a,b)=>byName(a,b,1));
@@ -646,9 +658,20 @@ const landingView=()=>{
   const soldMap={};S.orders.filter(o=>o.status!=='batal').forEach(o=>(o.items||[]).forEach(i=>{const k=(i.nama||'').toLowerCase();if(k)soldMap[k]=(soldMap[k]||0)+(+i.qty||1)}));
   const topSold=Object.entries(soldMap).sort((a,b)=>b[1]-a[1]).slice(0,4).map(x=>x[0]);
   const bestSet=new Set(topSold.length?topSold:BEST_DEFAULT);
-  const shop=S.settings.namaUsaha||'Haswah';
-  const jam=S.settings.jamBuka||'Setiap Hari · 09.00 – 22.00 WIB';
-  const almt=S.settings.alamat||'Kunjungi outlet kami via Google Maps di bawah ini';
+  const s=S.settings,lp=s.lp||{},st=outletStatus();
+  const shop=s.namaUsaha||'Haswah';
+  const almt=s.alamat||'Kunjungi outlet kami via Google Maps di bawah ini';
+  const tag=lp.tagline||'A Cup in Hand, The Power to Stand';
+  const heroSub=lp.heroSub||'Nikmati racikan kopi dan minuman non-kopi pilihan dari bahan berkualitas. Pesan lebih mudah, pantau antrian real-time, dan kumpulkan poin loyalty.';
+  const promoTitle=lp.promoTitle||'Kustomisasi Rasa & Poin Loyalty';
+  const promoDesc=lp.promoDesc||'Pilih ukuran cup, level gula, level es, hingga add-on favorit Anda — plus kumpulkan poin tiap transaksi.';
+  const aboutText=lp.aboutText||`${shop} hadir dengan semangat "A Cup in Hand, The Power to Stand" — menyajikan kopi dan minuman non-kopi berkualitas dengan cita rasa konsisten, takaran bahan terukur, serta kemudahan pemesanan digital melalui antrian real-time dan program poin pelanggan.`;
+  const waNum=(s.waToko||'6281313080924').replace(/\D/g,'');
+  const waHref=`https://wa.me/${waNum.startsWith('0')?'62'+waNum.slice(1):waNum}`;
+  const igUrl=lp.igUrl||'https://www.instagram.com/haswah.outlet/';
+  const ttUrl=lp.ttUrl||'https://www.tiktok.com/@haswah.outlet?lang=id-ID';
+  const mapUrl=lp.mapsUrl||'https://maps.app.goo.gl/wdqE9dkceYfaSpJW7';
+  const showPromo=lp.showPromo!==false,showAbout=lp.showAbout!==false,showContact=lp.showContact!==false,showWa=lp.showWa!==false;
   const sc=id=>`document.getElementById('${id}')?.scrollIntoView({behavior:'smooth'});return false`;
   return`<div class="pub">
     <header class="pub-top">
@@ -659,22 +682,24 @@ const landingView=()=>{
           <div class="mu" style="font-size:11px">Coffee &amp; Non-Coffee Series</div>
         </div>
       </div>
-      <nav class="pub-nav">
-        <a href="#pub_menu" onclick="${sc('pub_menu')}">Menu</a>
-        <a href="#pub_about" onclick="${sc('pub_about')}">About Us</a>
-        <a href="#pub_contact" onclick="${sc('pub_contact')}">Contact Us</a>
-      </nav>
-      <div class="row" style="gap:8px;flex:none">
-        <button class="ibtn" title="Ganti Tema" onclick="A.dark()">${ic(darkMode?'sun':'moon',17)}</button>
-        <button class="btn a s" style="border-radius:999px;padding:8px 15px" onclick="A.goLogin('cust')">${ic('lock',14)} Masuk Aplikasi</button>
+      <div class="pub-right">
+        <nav class="pub-nav">
+          <a href="#pub_menu" onclick="${sc('pub_menu')}">${ic('cup',14)} Menu</a>
+          ${showAbout?`<a href="#pub_about" onclick="${sc('pub_about')}">${ic('info',14)} About Us</a>`:''}
+          ${showContact?`<a href="#pub_contact" onclick="${sc('pub_contact')}">${ic('pin',14)} Contact Us</a>`:''}
+        </nav>
+        <div class="row" style="gap:8px;flex:none">
+          <button class="ibtn" title="Ganti Tema" onclick="A.dark()">${ic(darkMode?'sun':'moon',17)}</button>
+          <button class="btn a s" style="border-radius:999px;padding:8px 15px" onclick="A.goLogin('cust')">${ic('lock',14)} Masuk Aplikasi</button>
+        </div>
       </div>
     </header>
     <section class="pub-hero">
-      <div class="pub-badge-open"><span class="pub-dot"></span>Buka · ${esc(jam)}</div>
-      <br><img src="${LOGO}" alt="${esc(shop)}" style="width:74px;height:74px;border-radius:20px;box-shadow:0 10px 26px rgba(0,0,0,.35);margin-bottom:10px">
+      <img src="${LOGO}" alt="${esc(shop)}" style="width:74px;height:74px;border-radius:20px;box-shadow:0 10px 26px rgba(0,0,0,.35);margin-bottom:10px">
       <h1 style="margin:0;font-size:32px;letter-spacing:.06em;font-weight:700">${esc(shop).toUpperCase()}</h1>
-      <div class="pub-gold">A Cup in Hand, The Power to Stand</div>
-      <div style="max-width:520px;margin:6px auto 18px;font-size:13.5px;opacity:.88">Nikmati racikan kopi dan minuman non-kopi pilihan dari bahan berkualitas. Pesan lebih mudah, pantau antrian real-time, dan kumpulkan poin loyalty.</div>
+      <div class="pub-gold">${esc(tag)}</div>
+      <div style="max-width:520px;margin:6px auto 12px;font-size:13.5px;opacity:.88">${esc(heroSub)}</div>
+      <div><span class="pub-badge-open ${st.isOpen?'':'closed'}"><span class="pub-dot"></span>${st.label} · ${esc(st.hoursText)}</span></div>
       <div class="row" style="justify-content:center;flex-wrap:wrap;gap:10px">
         <button class="btn" style="background:#fff;color:#0B1D3D;border:0;border-radius:999px;padding:10px 22px" onclick="A.goLogin('cust')">${ic('cup',16)} Pesan Sekarang</button>
         <button class="btn" style="background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:10px 20px" onclick="document.getElementById('pub_menu')?.scrollIntoView({behavior:'smooth'})">Lihat Daftar Menu</button>
@@ -687,13 +712,13 @@ const landingView=()=>{
     </section>
     <main class="pub-wrap">
       ${installBanner()}
-      <div class="pub-promo">
+      ${showPromo?`<div class="pub-promo">
         <div>
-          <div class="b" style="font-size:14.5px;color:#F3D27A">Kustomisasi Rasa &amp; Poin Loyalty</div>
-          <div style="font-size:12.5px;opacity:.9;margin-top:2px">Pilih ukuran cup, level gula, level es, hingga add-on favorit Anda — plus kumpulkan poin tiap transaksi.</div>
+          <div class="b" style="font-size:14.5px;color:#F3D27A">${esc(promoTitle)}</div>
+          <div style="font-size:12.5px;opacity:.9;margin-top:2px">${esc(promoDesc)}</div>
         </div>
         <button class="btn s" style="background:#F3D27A;color:#0B1D3D;border:0;border-radius:999px;padding:8px 16px;font-weight:700" onclick="A.goLogin('cust')">Pesan &amp; Kumpulkan Poin</button>
-      </div>
+      </div>`:''}
       <section id="pub_menu" class="pub-cream">
         <div style="text-align:center">
           <div class="b" style="font-size:22px;color:#0B1D3D;letter-spacing:.03em">DAFTAR MENU ${esc(shop).toUpperCase()}</div>
@@ -712,42 +737,45 @@ const landingView=()=>{
         <div class="mu" style="text-align:center;font-size:11.5px;margin-top:16px">Klik menu manapun untuk langsung memesan &middot; Tersedia pilihan Ukuran Cup, Level Gula, Level Es, &amp; Add-On.</div>
       </section>
 
-      <section id="pub_about" class="card" style="margin-top:20px;padding:22px">
+      ${showAbout?`<section id="pub_about" class="card" style="margin-top:20px;padding:22px">
         <div class="b" style="font-size:19px;color:var(--ac);margin-bottom:6px">About Us &#183; Tentang ${esc(shop)}</div>
-        <div class="mu" style="font-size:13px;line-height:1.65;color:var(--tx2)"><b>${esc(shop)}</b> hadir dengan semangat <i>"A Cup in Hand, The Power to Stand"</i> — menyajikan kopi dan minuman non-kopi berkualitas dengan cita rasa konsisten, takaran bahan terukur, serta kemudahan pemesanan digital melalui antrian real-time dan program poin pelanggan.</div>
+        <div class="mu" style="font-size:13px;line-height:1.65;color:var(--tx2)">${esc(aboutText)}</div>
         <div class="g g3" style="margin-top:14px">
           <div class="qa"><i class="qic">${ic('cup',19)}</i><div class="b">Quality Ingredients</div><div class="mu">Biji kopi pilihan, susu segar, &amp; gula aren alami</div></div>
           <div class="qa"><i class="qic">${ic('bell',19)}</i><div class="b">Antrian Real-Time</div><div class="mu">Pesan dari HP tanpa perlu antre lama di kasir</div></div>
           <div class="qa"><i class="qic">${ic('star',19)}</i><div class="b">Poin &amp; Kustomisasi</div><div class="mu">Atur cup, level gula, es, dan kumpulkan poin</div></div>
         </div>
-      </section>
+      </section>`:''}
 
-      <section id="pub_contact" class="card" style="margin-top:16px;padding:22px">
-        <div class="b" style="font-size:19px;color:var(--ac);margin-bottom:6px">Contact Us &#183; Hubungi Kami</div>
+      ${showContact?`<section id="pub_contact" class="card" style="margin-top:16px;padding:22px">
+        <div class="row sp" style="flex-wrap:wrap;gap:8px;margin-bottom:6px">
+          <div class="b" style="font-size:19px;color:var(--ac)">Contact Us &#183; Hubungi Kami</div>
+          <span class="bd ${st.isOpen?'ok':'er'}">${st.label}</span>
+        </div>
         <div class="mu" style="font-size:13px;margin-bottom:10px">Kunjungi outlet kami atau hubungi langsung melalui kanal resmi di bawah ini:</div>
-        <div class="row sp" style="flex-wrap:wrap;gap:8px;background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:10px 14px;margin-bottom:14px;font-size:12.5px">
+        <div class="row sp" style="flex-wrap:wrap;gap:8px;background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:12px 14px;margin-bottom:14px;font-size:12.5px">
           <div><b>Alamat:</b> ${esc(almt)}</div>
-          <div><b>Jam Buka:</b> ${esc(jam)}</div>
+          <div><b>Jam Buka:</b> ${esc(st.hoursText)} &middot; <a href="${esc(mapUrl)}" target="_blank" rel="noopener" style="color:var(--ac);font-weight:600">Cek Jadwal di Google Maps</a></div>
         </div>
         <div class="g g4">
-          <a class="qa" style="text-decoration:none;color:inherit" href="https://wa.me/6281313080924" target="_blank" rel="noopener"><i class="qic">${ic('wa',19)}</i><div class="b">WhatsApp</div><div class="mu">0813-1308-0924</div></a>
-          <a class="qa" style="text-decoration:none;color:inherit" href="https://www.instagram.com/haswah.outlet/" target="_blank" rel="noopener"><i class="qic">${ic('ig',19)}</i><div class="b">Instagram</div><div class="mu">@haswah.outlet</div></a>
-          <a class="qa" style="text-decoration:none;color:inherit" href="https://www.tiktok.com/@haswah.outlet?lang=id-ID" target="_blank" rel="noopener"><i class="qic">${ic('tiktok',19)}</i><div class="b">TikTok</div><div class="mu">@haswah.outlet</div></a>
-          <a class="qa" style="text-decoration:none;color:inherit" href="https://maps.app.goo.gl/wdqE9dkceYfaSpJW7" target="_blank" rel="noopener"><i class="qic">${ic('pin',19)}</i><div class="b">Lokasi Outlet</div><div class="mu">Buka Google Maps</div></a>
+          <a class="qa" style="text-decoration:none;color:inherit" href="${esc(waHref)}" target="_blank" rel="noopener"><i class="qic">${ic('wa',19)}</i><div class="b">WhatsApp</div><div class="mu">${esc(waNum.startsWith('62')?'0'+waNum.slice(2):waNum)}</div></a>
+          <a class="qa" style="text-decoration:none;color:inherit" href="${esc(igUrl)}" target="_blank" rel="noopener"><i class="qic">${ic('ig',19)}</i><div class="b">Instagram</div><div class="mu">@haswah.outlet</div></a>
+          <a class="qa" style="text-decoration:none;color:inherit" href="${esc(ttUrl)}" target="_blank" rel="noopener"><i class="qic">${ic('tiktok',19)}</i><div class="b">TikTok</div><div class="mu">@haswah.outlet</div></a>
+          <a class="qa" style="text-decoration:none;color:inherit" href="${esc(mapUrl)}" target="_blank" rel="noopener"><i class="qic">${ic('pin',19)}</i><div class="b">Lokasi Outlet</div><div class="mu">Buka Google Maps</div></a>
         </div>
-      </section>
+      </section>`:''}
     </main>
     <footer class="pub-foot">
-      <div class="b" style="letter-spacing:.06em">${esc(shop).toUpperCase()} &#183; A CUP IN HAND, THE POWER TO STAND</div>
+      <div class="b" style="letter-spacing:.06em">${esc(shop).toUpperCase()} &#183; ${esc(tag).toUpperCase()}</div>
       <div class="pub-soc">
-        <a href="https://www.instagram.com/haswah.outlet/" target="_blank" rel="noopener">${ic('ig',16)} Instagram</a>
-        <a href="https://wa.me/6281313080924" target="_blank" rel="noopener">${ic('wa',16)} WhatsApp</a>
-        <a href="https://www.tiktok.com/@haswah.outlet?lang=id-ID" target="_blank" rel="noopener">${ic('tiktok',16)} TikTok</a>
-        <a href="https://maps.app.goo.gl/wdqE9dkceYfaSpJW7" target="_blank" rel="noopener">${ic('pin',16)} Maps</a>
+        <a href="${esc(igUrl)}" target="_blank" rel="noopener">${ic('ig',16)} Instagram</a>
+        <a href="${esc(waHref)}" target="_blank" rel="noopener">${ic('wa',16)} WhatsApp</a>
+        <a href="${esc(ttUrl)}" target="_blank" rel="noopener">${ic('tiktok',16)} TikTok</a>
+        <a href="${esc(mapUrl)}" target="_blank" rel="noopener">${ic('pin',16)} Maps</a>
       </div>
       <div style="opacity:.78">Made With Quality Ingredients</div>
     </footer>
-    <a class="pub-wa-float" href="https://wa.me/6281313080924" target="_blank" rel="noopener" title="Chat WhatsApp Haswah">${ic('wa',18)} Chat WA</a>
+    ${showWa?`<a class="pub-wa-float" href="${esc(waHref)}" target="_blank" rel="noopener" title="Chat WhatsApp Haswah">${ic('wa',18)} Chat WA</a>`:''}
   </div>`;
 };
 A.landCat=c=>{landCat=c;render()};
@@ -1035,6 +1063,20 @@ set(){const s=S.settings,g=k=>(pend[k]??s[k])||'';return head('Pengaturan Usaha'
   <div class="b" style="margin-top:18px;color:var(--ac)">Program Poin Loyalty Pelanggan</div><label>Status program poin</label><select id="fp1"><option value="1" ${s.poinAktif!==false?'selected':''}>Aktif</option><option value="0" ${s.poinAktif===false?'selected':''}>Nonaktif</option></select><div class="row"><div style="flex:1"><label>Setiap kelipatan belanja (Rp)</label><input id="fp2" type="number" min="100" step="500" value="${s.poinNominal||10000}"></div><div style="flex:1"><label>Poin yang didapat</label><input id="fp3" type="number" min="1" value="${s.poinDapat||1}"></div></div>
   <div class="b" style="margin-top:18px;color:var(--ac)">Struk Bluetooth & Notifikasi WhatsApp</div><label>Nomor WhatsApp toko (penerima konfirmasi pembayaran QRIS/Transfer)</label><input id="f6" value="${esc(s.waToko||'')}" placeholder="628123456789"><label>Template pesan WA pesanan siap/selesai</label><input id="fw1" value="${esc(s.waPesanSiap||'Halo {nama}, pesanan {noAntrian} Anda di {toko} sudah {status}! Terima kasih telah memesan.{infoPoin}')}"><div class="mu" style="margin-top:3px">Variabel: {nama}, {noAntrian}, {toko}, {status}, {infoPoin}</div><label>Token API WhatsApp Gateway (Fonnte - Opsional, kosongkan jika pakai wa.me manual)</label><input id="fw2" value="${esc(s.waApiToken||'')}" placeholder="Opsional: token Fonnte"><label>Lebar kertas struk</label><select id="f7"><option value="80" ${+s.lebarStruk!==58?'selected':''}>80 mm</option><option value="58" ${+s.lebarStruk===58?'selected':''}>58 mm</option></select><label>Cetak struk otomatis setelah bayar (Printer Bluetooth)</label><select id="f8"><option value="0">Tidak</option><option value="2" ${s.autoCetak==='2'||s.autoCetak==='1'?'selected':''}>Ya (Langsung Printer Bluetooth)</option></select>
   <div class="card" style="margin-top:12px;background:var(--sf)"><div class="row sp" style="flex-wrap:wrap"><div><div class="b">Printer Thermal Bluetooth</div><div class="mu">${btChar?'Terhubung: '+esc(btName):'Belum terhubung (58mm / 80mm ESC/POS)'}</div></div><div class="row">${!btChar?`<button class="btn s a" onclick="A.btConn()">${ic('bt',14)} Hubungkan</button>`:`<button class="btn s o" onclick="A.btTest()">Tes</button><button class="btn s d" onclick="A.btDisc()">Putus</button>`}</div></div></div>
+  <div class="b" style="margin-top:18px;color:var(--ac)">Pengaturan Landing Page (Manual)</div>
+  ${(()=>{const lp=s.lp||{};return`
+  <label>Status Toko di Landing Page</label><select id="lp_mode"><option value="auto" ${(lp.statusMode||'auto')==='auto'?'selected':''}>Otomatis sesuai Jam Buka &amp; Tutup</option><option value="open" ${lp.statusMode==='open'?'selected':''}>Paksa Buka Sekarang</option><option value="closed" ${lp.statusMode==='closed'?'selected':''}>Paksa Tutup Sementara</option></select>
+  <div class="row"><div style="flex:1"><label>Jam Buka (Otomatis)</label><input id="lp_open" type="time" value="${esc(lp.openTime||'09:00')}"></div><div style="flex:1"><label>Jam Tutup (Otomatis)</label><input id="lp_close" type="time" value="${esc(lp.closeTime||'22:00')}"></div></div>
+  <label>Tagline Hero</label><input id="lp_tag" value="${esc(lp.tagline||'A Cup in Hand, The Power to Stand')}">
+  <label>Deskripsi Hero</label><input id="lp_sub" value="${esc(lp.heroSub||'Nikmati racikan kopi dan minuman non-kopi pilihan dari bahan berkualitas. Pesan lebih mudah, pantau antrian real-time, dan kumpulkan poin loyalty.')}">
+  <label>Tampilkan Banner Promo</label><select id="lp_promo_on"><option value="1" ${lp.showPromo!==false?'selected':''}>Tampilkan</option><option value="0" ${lp.showPromo===false?'selected':''}>Sembunyikan</option></select>
+  <label>Judul Banner Promo</label><input id="lp_pt" value="${esc(lp.promoTitle||'Kustomisasi Rasa & Poin Loyalty')}">
+  <label>Isi Banner Promo</label><input id="lp_pd" value="${esc(lp.promoDesc||'Pilih ukuran cup, level gula, level es, hingga add-on favorit Anda — plus kumpulkan poin tiap transaksi.')}">
+  <label>Teks About Us</label><textarea id="lp_about" rows="2">${esc(lp.aboutText||'')}</textarea>
+  <div class="row"><div style="flex:1"><label>Tampilkan About Us</label><select id="lp_about_on"><option value="1" ${lp.showAbout!==false?'selected':''}>Ya</option><option value="0" ${lp.showAbout===false?'selected':''}>Tidak</option></select></div><div style="flex:1"><label>Tampilkan Contact Us</label><select id="lp_contact_on"><option value="1" ${lp.showContact!==false?'selected':''}>Ya</option><option value="0" ${lp.showContact===false?'selected':''}>Tidak</option></select></div><div style="flex:1"><label>Tombol WA Mengambang</label><select id="lp_wa_on"><option value="1" ${lp.showWa!==false?'selected':''}>Ya</option><option value="0" ${lp.showWa===false?'selected':''}>Tidak</option></select></div></div>
+  <label>Link Instagram</label><input id="lp_ig" value="${esc(lp.igUrl||'https://www.instagram.com/haswah.outlet/')}">
+  <label>Link TikTok</label><input id="lp_tt" value="${esc(lp.ttUrl||'https://www.tiktok.com/@haswah.outlet?lang=id-ID')}">
+  <label>Link Google Maps</label><input id="lp_map" value="${esc(lp.mapsUrl||'https://maps.app.goo.gl/wdqE9dkceYfaSpJW7')}">`})()}
   <div class="b" style="margin-top:18px;color:var(--ac)">Pembayaran</div>${imgBox('qris',g('qris'),'Gambar QRIS')}<label>Info rekening transfer</label><input id="f5" value="${esc(s.infoTransfer||'')}" placeholder="Contoh: BCA 1234567890 a.n. Haswah">${imgBox('transfer',g('transfer'),'Gambar rekening / QR transfer (opsional)')}<button class="btn a w" style="margin-top:16px" onclick="A.ts()">Simpan Pengaturan</button></div>`+diagCard()+resetCard()}};
 
 A.ts=async()=>{const s=S.settings,o={
@@ -1043,6 +1085,13 @@ A.ts=async()=>{const s=S.settings,o={
   poinAktif:$('fp1').value==='1',poinNominal:Math.max(100,+$('fp2').value||10000),poinDapat:Math.max(1,+$('fp3').value||1),
   waToko:$('f6').value.replace(/\D/g,''),waPesanSiap:$('fw1').value.trim(),waApiToken:$('fw2').value.trim(),
   lebarStruk:+$('f7').value||80,autoCetak:$('f8').value,infoTransfer:$('f5').value.trim(),
+  lp:{
+    statusMode:$('lp_mode').value,openTime:$('lp_open').value||'09:00',closeTime:$('lp_close').value||'22:00',
+    tagline:$('lp_tag').value.trim(),heroSub:$('lp_sub').value.trim(),
+    showPromo:$('lp_promo_on').value==='1',promoTitle:$('lp_pt').value.trim(),promoDesc:$('lp_pd').value.trim(),
+    aboutText:$('lp_about').value.trim(),showAbout:$('lp_about_on').value==='1',showContact:$('lp_contact_on').value==='1',showWa:$('lp_wa_on').value==='1',
+    igUrl:$('lp_ig').value.trim(),ttUrl:$('lp_tt').value.trim(),mapsUrl:$('lp_map').value.trim()
+  },
   qris:(pend.qris??s.qris)||'',transfer:(pend.transfer??s.transfer)||''
 };if(await run(()=>save('settings',o,'shop'))){delete pend.qris;delete pend.transfer;toast('Pengaturan disimpan')}};
 
