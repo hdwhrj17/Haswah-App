@@ -253,14 +253,23 @@ table{width:100%;border-collapse:collapse}td,th{padding:10px 8px;border-bottom:1
 .pub-wrap{max-width:1120px;width:100%;margin:0 auto;padding:22px 16px 36px;flex:1}
 .pub-cream{background:#FAF6EE;border:1px solid #E6DEC8;border-radius:24px;padding:20px;box-shadow:var(--sh)}
 #app.dark .pub-cream{background:var(--card);border-color:var(--bd)}
-.pub-mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin-top:16px}
-.pub-mcard{background:#fff;border:1px solid #E8E0CC;border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:8px;position:relative;transition:transform .15s,box-shadow .15s;cursor:pointer}
+.pub-mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;margin-top:16px}
+.pub-mcard{background:#fff;border:1px solid #E8E0CC;border-radius:18px;padding:12px;display:flex;gap:12px;align-items:center;position:relative;transition:transform .15s,box-shadow .15s;cursor:pointer}
 .pub-mcard:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(11,29,61,.1)}
 #app.dark .pub-mcard{background:var(--sf);border-color:var(--bd)}
-.pub-num{width:28px;height:28px;border-radius:50%;background:#0B1D3D;color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;flex:none}
-.pub-price{display:inline-block;background:#0B1D3D;color:#fff;font-weight:700;font-size:13px;padding:4px 14px;border-radius:999px}
+.pub-thumb{width:72px;height:72px;border-radius:14px;background:var(--sf);border:1px solid #E8E0CC;overflow:hidden;flex:none;display:grid;place-items:center;color:var(--ac)}
+.pub-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.pub-num{width:24px;height:24px;border-radius:50%;background:#0B1D3D;color:#fff;font-size:10.5px;font-weight:700;display:grid;place-items:center;flex:none}
+.pub-price{display:inline-block;background:#0B1D3D;color:#fff;font-weight:700;font-size:12px;padding:3px 11px;border-radius:999px;flex:none}
 #app.dark .pub-price{background:var(--ac)}
-.pub-foot{background:#0B1D3D;color:#fff;padding:18px 20px;text-align:center;font-size:12.5px}
+.pub-nav{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.pub-nav a{text-decoration:none;color:var(--tx2);font-size:12.5px;font-weight:600;padding:6px 10px;border-radius:999px;transition:background .15s,color .15s;white-space:nowrap}
+.pub-nav a:hover{background:var(--sf);color:var(--ac)}
+@media(max-width:640px){.pub-top{flex-wrap:wrap;gap:8px}.pub-nav{order:3;width:100%;justify-content:center;border-top:1px solid var(--bd);padding-top:8px}}
+.pub-soc{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin:14px 0}
+.pub-soc a{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.12);color:#fff;text-decoration:none;font-size:12.5px;font-weight:600;border:1px solid rgba(255,255,255,.2);transition:background .15s}
+.pub-soc a:hover{background:rgba(255,255,255,.24)}
+.pub-foot{background:#0B1D3D;color:#fff;padding:22px 20px;text-align:center;font-size:12.5px}
 .lg-link{background:none;border:0;color:#1D4ED8;font-weight:600;text-decoration:underline;cursor:pointer;font-size:13px;padding:4px 0}
 #app.dark .lg-link{color:#60A5FA}
 .lg-more{background:var(--sf);border:1px solid var(--bd);border-radius:16px;padding:14px;margin-top:10px;text-align:center}
@@ -389,7 +398,10 @@ const IC={
   panel:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/>',
   grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
   arrowR:'<path d="M5 12h14M13 5l7 7-7 7"/>',
-  lock:'<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>'
+  lock:'<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  ig:'<rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>',
+  tiktok:'<path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/>',
+  pin:'<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>'
 };
 const ic=(n,z)=>`<svg class="ic" width="${z||19}" height="${z||19}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]||''}</svg>`;
 
@@ -607,12 +619,18 @@ const FALLBACK_MENU=[
   {nama:'Lemonade',kategori:'Non-Coffee Series',hargaJual:8000,desc:'Fresh lemon drink with bright refreshing taste.'}
 ];
 const fmtK=n=>n>=1000&&n%1000===0?(n/1000)+'K':R(n);
+const descOf=p=>{
+  if(p.deskripsi||p.desc)return p.deskripsi||p.desc;
+  const f=FALLBACK_MENU.find(x=>x.nama.toLowerCase()===(p.nama||'').toLowerCase());
+  return f?f.desc:'Racikan minuman pilihan '+(p.kategori||'Haswah')+' dengan bahan berkualitas.';
+};
 const landingView=()=>{
   const live=S.products.filter(p=>p.aktif!==false);
-  const src=live.length?live:FALLBACK_MENU;
+  const src=[...(live.length?live:FALLBACK_MENU)].sort((a,b)=>byName(a,b,1));
   const cats=['semua',...new Set(src.map(p=>p.kategori||'Lainnya'))];
   const list=src.filter(p=>landCat==='semua'||(p.kategori||'Lainnya')===landCat);
   const shop=S.settings.namaUsaha||'Haswah';
+  const sc=id=>`document.getElementById('${id}')?.scrollIntoView({behavior:'smooth'});return false`;
   return`<div class="pub">
     <header class="pub-top">
       <div class="pub-brand">
@@ -622,6 +640,11 @@ const landingView=()=>{
           <div class="mu" style="font-size:11px">Coffee &amp; Non-Coffee Series</div>
         </div>
       </div>
+      <nav class="pub-nav">
+        <a href="#pub_menu" onclick="${sc('pub_menu')}">Menu</a>
+        <a href="#pub_about" onclick="${sc('pub_about')}">About Us</a>
+        <a href="#pub_contact" onclick="${sc('pub_contact')}">Contact Us</a>
+      </nav>
       <div class="row" style="gap:8px;flex:none">
         <button class="ibtn" title="Ganti Tema" onclick="A.dark()">${ic(darkMode?'sun':'moon',17)}</button>
         <button class="btn a s" style="border-radius:999px;padding:8px 15px" onclick="A.goLogin('cust')">${ic('lock',14)} Masuk Aplikasi</button>
@@ -639,28 +662,52 @@ const landingView=()=>{
     </section>
     <main class="pub-wrap">
       ${installBanner()}
-      <div class="g g3" style="margin-bottom:20px">
-        <div class="card"><div class="row" style="gap:10px"><i class="qic" style="margin:0">${ic('cup',19)}</i><div><div class="b">Coffee &amp; Non-Coffee</div><div class="mu">Beragam varian favorit siap dinikmati</div></div></div></div>
-        <div class="card"><div class="row" style="gap:10px"><i class="qic" style="margin:0">${ic('bell',19)}</i><div><div class="b">Antrian Real-Time</div><div class="mu">Pantau status pesanan langsung dari HP</div></div></div></div>
-        <div class="card"><div class="row" style="gap:10px"><i class="qic" style="margin:0">${ic('star',19)}</i><div><div class="b">Poin &amp; Tukar Minuman</div><div class="mu">Kumpulkan poin di setiap transaksi</div></div></div></div>
-      </div>
       <section id="pub_menu" class="pub-cream">
         <div style="text-align:center">
           <div class="b" style="font-size:22px;color:#0B1D3D;letter-spacing:.03em">DAFTAR MENU ${esc(shop).toUpperCase()}</div>
           <div class="pub-gold" style="color:#8A6D1B;margin-top:4px">Made With Quality Ingredients</div>
         </div>
-        <div class="chips" style="justify-content:center">${cats.map(c=>`<button class="chip ${landCat===c?'on':''}" onclick="A.landCat('${esc(c)}')">${c==='semua'?'Semua Menu':esc(c)}</button>`).join('')}</div>
+        <div class="chips" style="flex-wrap:wrap;justify-content:center">${cats.map(c=>`<button class="chip ${landCat===c?'on':''}" onclick="A.landCat('${esc(c)}')">${c==='semua'?'Semua Menu':esc(c)}</button>`).join('')}</div>
         <div class="pub-mgrid">${list.map((p,idx)=>`<div class="pub-mcard" onclick="A.goLogin('cust')">
-          <div class="row sp" style="align-items:flex-start"><span class="pub-num">${String(idx+1).padStart(2,'0')}</span><span class="pub-price">${fmtK(p.hargaJual)}</span></div>
-          ${p.gambar?`<div class="th hi" style="height:128px;margin:2px 0"><img src="${p.gambar}" alt="${esc(p.nama)}"></div>`:''}
-          <div><div class="b" style="font-size:14.5px;color:#0B1D3D">${esc(p.nama)}</div><div class="mu" style="font-size:11.5px">${esc(p.desc||p.kategori||'Signature Drink')}</div></div>
+          <div class="pub-thumb">${p.gambar?`<img src="${p.gambar}" alt="${esc(p.nama)}">`:ic('cup',26)}</div>
+          <div style="flex:1;min-width:0">
+            <div class="row sp" style="gap:6px;margin-bottom:3px"><span class="pub-num">${String(idx+1).padStart(2,'0')}</span><span class="pub-price">${fmtK(p.hargaJual)}</span></div>
+            <div class="b" style="font-size:14px;color:#0B1D3D;line-height:1.25">${esc(p.nama)}</div>
+            <div class="mu" style="font-size:11px;margin-top:2px;line-height:1.35">${esc(descOf(p))}</div>
+          </div>
         </div>`).join('')}</div>
+      </section>
+
+      <section id="pub_about" class="card" style="margin-top:20px;padding:22px">
+        <div class="b" style="font-size:19px;color:var(--ac);margin-bottom:6px">About Us &#183; Tentang ${esc(shop)}</div>
+        <div class="mu" style="font-size:13px;line-height:1.65;color:var(--tx2)"><b>${esc(shop)}</b> hadir dengan semangat <i>"A Cup in Hand, The Power to Stand"</i> — menyajikan kopi dan minuman non-kopi berkualitas dengan cita rasa konsisten, takaran bahan terukur, serta kemudahan pemesanan digital melalui antrian real-time dan program poin pelanggan.</div>
+        <div class="g g3" style="margin-top:14px">
+          <div class="qa"><i class="qic">${ic('cup',19)}</i><div class="b">Quality Ingredients</div><div class="mu">Biji kopi pilihan, susu segar, &amp; gula aren alami</div></div>
+          <div class="qa"><i class="qic">${ic('bell',19)}</i><div class="b">Antrian Real-Time</div><div class="mu">Pesan dari HP tanpa perlu antre lama di kasir</div></div>
+          <div class="qa"><i class="qic">${ic('star',19)}</i><div class="b">Poin &amp; Kustomisasi</div><div class="mu">Atur cup, level gula, es, dan kumpulkan poin</div></div>
+        </div>
+      </section>
+
+      <section id="pub_contact" class="card" style="margin-top:16px;padding:22px">
+        <div class="b" style="font-size:19px;color:var(--ac);margin-bottom:6px">Contact Us &#183; Hubungi Kami</div>
+        <div class="mu" style="font-size:13px;margin-bottom:14px">Kunjungi outlet kami atau hubungi langsung melalui kanal resmi di bawah ini:</div>
+        <div class="g g4">
+          <a class="qa" style="text-decoration:none;color:inherit" href="https://wa.me/6281313080924" target="_blank" rel="noopener"><i class="qic">${ic('wa',19)}</i><div class="b">WhatsApp</div><div class="mu">0813-1308-0924</div></a>
+          <a class="qa" style="text-decoration:none;color:inherit" href="https://www.instagram.com/haswah.outlet/" target="_blank" rel="noopener"><i class="qic">${ic('ig',19)}</i><div class="b">Instagram</div><div class="mu">@haswah.outlet</div></a>
+          <a class="qa" style="text-decoration:none;color:inherit" href="https://www.tiktok.com/@haswah.outlet?lang=id-ID" target="_blank" rel="noopener"><i class="qic">${ic('tiktok',19)}</i><div class="b">TikTok</div><div class="mu">@haswah.outlet</div></a>
+          <a class="qa" style="text-decoration:none;color:inherit" href="https://maps.app.goo.gl/wdqE9dkceYfaSpJW7" target="_blank" rel="noopener"><i class="qic">${ic('pin',19)}</i><div class="b">Lokasi Outlet</div><div class="mu">Buka Google Maps</div></a>
+        </div>
       </section>
     </main>
     <footer class="pub-foot">
       <div class="b" style="letter-spacing:.06em">${esc(shop).toUpperCase()} &#183; A CUP IN HAND, THE POWER TO STAND</div>
-      <div style="opacity:.82;margin-top:4px">@haswah.outlet (Instagram &amp; TikTok) &#183; Made With Quality Ingredients</div>
-      <div style="margin-top:10px"><button class="btn s" style="background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:999px" onclick="A.goLogin('admin')">${ic('lock',13)} Masuk ke Aplikasi</button></div>
+      <div class="pub-soc">
+        <a href="https://www.instagram.com/haswah.outlet/" target="_blank" rel="noopener">${ic('ig',16)} Instagram</a>
+        <a href="https://wa.me/6281313080924" target="_blank" rel="noopener">${ic('wa',16)} WhatsApp</a>
+        <a href="https://www.tiktok.com/@haswah.outlet?lang=id-ID" target="_blank" rel="noopener">${ic('tiktok',16)} TikTok</a>
+        <a href="https://maps.app.goo.gl/wdqE9dkceYfaSpJW7" target="_blank" rel="noopener">${ic('pin',16)} Maps</a>
+      </div>
+      <div style="opacity:.78">Made With Quality Ingredients</div>
     </footer>
   </div>`;
 };
@@ -1236,14 +1283,14 @@ const ruleText=r=>{
   if(r.jenis==='add')return`${esc(ig(r.bahanId)?.nama||'?')} ${s} ${ig(r.bahanId)?.satuan||''}`;
   return'';
 };
-A.pf=id=>{const p=id?pr(id):{nama:'',kategori:'',hargaJual:'',hargaPoin:0,aktif:true,resep:[{bahanId:'',qty:''}],opsiIds:[]};rows=(p.resep||[]).map(r=>({...r}));if(!rows.length)rows=[{bahanId:'',qty:''}];pend.prod=p.gambar||'';const selO=p.opsiIds||[];
-  modal(`<div class="b" style="font-size:16px">${id?'Edit':'Tambah'} Produk</div><label>Nama produk</label><input id="f1" value="${esc(p.nama)}"><label>Kategori</label><input id="f2" value="${esc(p.kategori)}" list="kl"><datalist id="kl">${[...new Set(S.products.map(x=>x.kategori))].map(k=>`<option>${esc(k)}</option>`).join('')}</datalist><div class="row"><div style="flex:1"><label>Harga jual (Rp)</label><input id="f3" type="number" value="${p.hargaJual}" oninput="A.rc()"></div><div style="flex:1"><label>Harga tukar poin (0 = tidak bisa)</label><input id="f5" type="number" min="0" value="${p.hargaPoin||0}"></div></div><label>Status</label><select id="f4"><option value="1">Aktif</option><option value="0" ${p.aktif===false?'selected':''}>Nonaktif</option></select>${imgBox('prod',pend.prod,'Gambar menu (opsional)')}<label>Resep per 1 porsi</label><div id="rr"></div><button class="btn s o" onclick="A.ra()">+ Bahan</button><div id="rs" class="card" style="margin-top:12px;background:var(--sf)"></div>${S.modifiers.length?`<label style="margin-top:14px">Opsi Varian &amp; Add-on untuk Menu Ini</label><div class="card" style="background:var(--sf);padding:10px 12px">${S.modifiers.map(g=>`<label style="display:flex;gap:8px;align-items:center;margin:5px 0;color:var(--tx);font-size:13px"><input type="checkbox" class="p_op" value="${esc(g.id)}" ${selO.includes(g.id)?'checked':''} style="width:17px;height:17px;flex:none"><span><b>${esc(g.nama)}</b> <span class="mu">(${(g.pilihan||[]).map(c=>c.nama).slice(0,4).join(', ')})</span></span></label>`).join('')}</div>`:''}${btns(`A.ps('${id||''}')`)}`);A.rr()};
+A.pf=id=>{const p=id?pr(id):{nama:'',kategori:'',deskripsi:'',hargaJual:'',hargaPoin:0,aktif:true,resep:[{bahanId:'',qty:''}],opsiIds:[]};rows=(p.resep||[]).map(r=>({...r}));if(!rows.length)rows=[{bahanId:'',qty:''}];pend.prod=p.gambar||'';const selO=p.opsiIds||[];
+  modal(`<div class="b" style="font-size:16px">${id?'Edit':'Tambah'} Produk</div><label>Nama produk</label><input id="f1" value="${esc(p.nama)}"><label>Kategori</label><input id="f2" value="${esc(p.kategori)}" list="kl"><datalist id="kl">${[...new Set(S.products.map(x=>x.kategori))].map(k=>`<option>${esc(k)}</option>`).join('')}</datalist><label>Deskripsi singkat menu (opsional, tampil di Landing Page)</label><input id="f6" value="${esc(p.deskripsi||p.desc||'')}" placeholder="Contoh: Espresso, fresh milk, and natural palm sugar."><div class="row"><div style="flex:1"><label>Harga jual (Rp)</label><input id="f3" type="number" value="${p.hargaJual}" oninput="A.rc()"></div><div style="flex:1"><label>Harga tukar poin (0 = tidak bisa)</label><input id="f5" type="number" min="0" value="${p.hargaPoin||0}"></div></div><label>Status</label><select id="f4"><option value="1">Aktif</option><option value="0" ${p.aktif===false?'selected':''}>Nonaktif</option></select>${imgBox('prod',pend.prod,'Gambar menu (opsional)')}<label>Resep per 1 porsi</label><div id="rr"></div><button class="btn s o" onclick="A.ra()">+ Bahan</button><div id="rs" class="card" style="margin-top:12px;background:var(--sf)"></div>${S.modifiers.length?`<label style="margin-top:14px">Opsi Varian &amp; Add-on untuk Menu Ini</label><div class="card" style="background:var(--sf);padding:10px 12px">${S.modifiers.map(g=>`<label style="display:flex;gap:8px;align-items:center;margin:5px 0;color:var(--tx);font-size:13px"><input type="checkbox" class="p_op" value="${esc(g.id)}" ${selO.includes(g.id)?'checked':''} style="width:17px;height:17px;flex:none"><span><b>${esc(g.nama)}</b> <span class="mu">(${(g.pilihan||[]).map(c=>c.nama).slice(0,4).join(', ')})</span></span></label>`).join('')}</div>`:''}${btns(`A.ps('${id||''}')`)}`);A.rr()};
 A.rr=()=>{$('rr').innerHTML=rows.map((r,i)=>`<div class="row" style="margin-bottom:6px"><select onchange="A.rb(${i},this.value)"><option value="">Pilih bahan</option>${[...S.ingredients].sort((a,b)=>byName(a,b)).map(g=>`<option value="${g.id}" ${g.id===r.bahanId?'selected':''}>${esc(g.nama)} (${g.satuan})</option>`).join('')}</select><input type="number" step="any" min="0" style="width:90px" value="${r.qty}" oninput="A.rq(${i},this.value)"><button class="btn s d" onclick="A.rm(${i})">&#215;</button></div>`).join('');A.rc()};
 A.rc=()=>{const h=rows.reduce((s,r)=>s+(+r.qty||0)*(ig(r.bahanId)?.hargaPerSatuan||0),0),hj=+$('f3').value||0,tm=S.settings.targetMarginPersen||60;
   $('rs').innerHTML=`<div class="row sp"><span class="mu">HPP otomatis</span><b>${R(h)}</b></div><div class="row sp"><span class="mu">Margin</span><b>${hj?((hj-h)/hj*100).toFixed(1):0}%</b></div><div class="row sp"><span class="mu">Saran harga jual (${tm}%)</span><b>${R(h/(1-tm/100))}</b></div>`};
 A.ra=()=>{rows.push({bahanId:'',qty:''});A.rr()};A.rm=i=>{rows.splice(i,1);A.rr()};A.rb=(i,v)=>{rows[i].bahanId=v;A.rc()};A.rq=(i,v)=>{rows[i].qty=v;A.rc()};
 A.ps=async id=>{const opsiIds=[...document.querySelectorAll('#md .p_op:checked')].map(x=>x.value);
-  const o={nama:$('f1').value.trim(),kategori:$('f2').value.trim()||'Lainnya',hargaJual:+$('f3').value,hargaPoin:Math.max(0,+$('f5').value||0),aktif:$('f4').value==='1',gambar:pend.prod||'',resep:rows.filter(r=>r.bahanId&&+r.qty>0).map(r=>({bahanId:r.bahanId,qty:+r.qty})),opsiIds};
+  const o={nama:$('f1').value.trim(),kategori:$('f2').value.trim()||'Lainnya',deskripsi:$('f6')?$('f6').value.trim():'',hargaJual:+$('f3').value,hargaPoin:Math.max(0,+$('f5').value||0),aktif:$('f4').value==='1',gambar:pend.prod||'',resep:rows.filter(r=>r.bahanId&&+r.qty>0).map(r=>({bahanId:r.bahanId,qty:+r.qty})),opsiIds};
   if(!o.nama||!(o.hargaJual>0))return toast('Nama dan harga jual wajib diisi');if(await run(()=>save('products',o,id||undefined)))A.x()};
 
 A.mfMod=id=>{const g=id?mdg(id):{nama:'',tipe:'single',aktif:true,pilihan:[{nama:'',harga:0,isDefault:true,aturan:[]}]};
