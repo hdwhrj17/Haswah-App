@@ -704,11 +704,6 @@ const landingView=()=>{
         <button class="btn" style="background:#fff;color:#0B1D3D;border:0;border-radius:999px;padding:10px 22px" onclick="A.goLogin('cust')">${ic('cup',16)} Pesan Sekarang</button>
         <button class="btn" style="background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:10px 20px" onclick="document.getElementById('pub_menu')?.scrollIntoView({behavior:'smooth'})">Lihat Daftar Menu</button>
       </div>
-      <div class="pub-stats">
-        <span>${src.length}+ Pilihan Menu</span>
-        <span>Atur Cup, Gula &amp; Es</span>
-        <span>Antrian Real-Time</span>
-      </div>
     </section>
     <main class="pub-wrap">
       ${installBanner()}
@@ -773,7 +768,7 @@ const landingView=()=>{
         <a href="${esc(ttUrl)}" target="_blank" rel="noopener">${ic('tiktok',16)} TikTok</a>
         <a href="${esc(mapUrl)}" target="_blank" rel="noopener">${ic('pin',16)} Maps</a>
       </div>
-      <div style="opacity:.78">Made With Quality Ingredients</div>
+      <div style="opacity:.78">${esc(lp.footerText||'2026@Develoved by Haswah')}</div>
     </footer>
     ${showWa?`<a class="pub-wa-float" href="${esc(waHref)}" target="_blank" rel="noopener" title="Chat WhatsApp Haswah">${ic('wa',18)} Chat WA</a>`:''}
   </div>`;
@@ -914,7 +909,7 @@ dash(){const t=done().filter(x=>day(x.waktu)===today()),top={};t.forEach(x=>x.it
   const tiles=[
     ['kasir','kasir','Kasir POS',1,''],
     ['antri','bell','Antrian',0,qn?qn:''],
-    ['keu','card','Keuangan',0,'NEW'],
+    ['keu','card','Keuangan',0,''],
     ['fav','star','Varian & Fav',0,''],
     ['prod','cup','Produk',0,''],
     ['stock','box','Bahan Stok',0,low.length?low.length:''],
@@ -1076,7 +1071,8 @@ set(){const s=S.settings,g=k=>(pend[k]??s[k])||'';return head('Pengaturan Usaha'
   <div class="row"><div style="flex:1"><label>Tampilkan About Us</label><select id="lp_about_on"><option value="1" ${lp.showAbout!==false?'selected':''}>Ya</option><option value="0" ${lp.showAbout===false?'selected':''}>Tidak</option></select></div><div style="flex:1"><label>Tampilkan Contact Us</label><select id="lp_contact_on"><option value="1" ${lp.showContact!==false?'selected':''}>Ya</option><option value="0" ${lp.showContact===false?'selected':''}>Tidak</option></select></div><div style="flex:1"><label>Tombol WA Mengambang</label><select id="lp_wa_on"><option value="1" ${lp.showWa!==false?'selected':''}>Ya</option><option value="0" ${lp.showWa===false?'selected':''}>Tidak</option></select></div></div>
   <label>Link Instagram</label><input id="lp_ig" value="${esc(lp.igUrl||'https://www.instagram.com/haswah.outlet/')}">
   <label>Link TikTok</label><input id="lp_tt" value="${esc(lp.ttUrl||'https://www.tiktok.com/@haswah.outlet?lang=id-ID')}">
-  <label>Link Google Maps</label><input id="lp_map" value="${esc(lp.mapsUrl||'https://maps.app.goo.gl/wdqE9dkceYfaSpJW7')}">`})()}
+  <label>Link Google Maps</label><input id="lp_map" value="${esc(lp.mapsUrl||'https://maps.app.goo.gl/wdqE9dkceYfaSpJW7')}">
+  <label>Teks Bottom Bar (Footer)</label><input id="lp_foot" value="${esc(lp.footerText||'2026@Develoved by Haswah')}">`})()}
   <div class="b" style="margin-top:18px;color:var(--ac)">Pembayaran</div>${imgBox('qris',g('qris'),'Gambar QRIS')}<label>Info rekening transfer</label><input id="f5" value="${esc(s.infoTransfer||'')}" placeholder="Contoh: BCA 1234567890 a.n. Haswah">${imgBox('transfer',g('transfer'),'Gambar rekening / QR transfer (opsional)')}<button class="btn a w" style="margin-top:16px" onclick="A.ts()">Simpan Pengaturan</button></div>`+diagCard()+resetCard()}};
 
 A.ts=async()=>{const s=S.settings,o={
@@ -1090,7 +1086,7 @@ A.ts=async()=>{const s=S.settings,o={
     tagline:$('lp_tag').value.trim(),heroSub:$('lp_sub').value.trim(),
     showPromo:$('lp_promo_on').value==='1',promoTitle:$('lp_pt').value.trim(),promoDesc:$('lp_pd').value.trim(),
     aboutText:$('lp_about').value.trim(),showAbout:$('lp_about_on').value==='1',showContact:$('lp_contact_on').value==='1',showWa:$('lp_wa_on').value==='1',
-    igUrl:$('lp_ig').value.trim(),ttUrl:$('lp_tt').value.trim(),mapsUrl:$('lp_map').value.trim()
+    igUrl:$('lp_ig').value.trim(),ttUrl:$('lp_tt').value.trim(),mapsUrl:$('lp_map').value.trim(),footerText:$('lp_foot').value.trim()
   },
   qris:(pend.qris??s.qris)||'',transfer:(pend.transfer??s.transfer)||''
 };if(await run(()=>save('settings',o,'shop'))){delete pend.qris;delete pend.transfer;toast('Pengaturan disimpan')}};
