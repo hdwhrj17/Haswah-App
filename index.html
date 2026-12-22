@@ -597,7 +597,7 @@ const loginView=()=>{const c=mode==='cust',pw=fld('lp','Password','password','au
   <div style="text-align:center;margin-top:14px">
     <div><button type="button" class="lg-link" onclick="A.mode('${c?'kasir':'cust'}')">${c?'Login Kasir / Admin':'Kembali ke Login Pelanggan'}</button></div>
     <div class="mu" style="margin:8px 0;line-height:1.5">${c?'Pilih tab <b>Daftar Akun</b> untuk kumpul poin, atau <b>Tamu</b> untuk pesan langsung.':'Akun kasir &amp; admin disiapkan oleh pengelola toko.'}</div>
-    <div><button type="button" class="lg-link" onclick="location.href='./landing.html'">Kembali ke landing page</button></div>
+    <div><a class="lg-link" href="https://haswah-menu.vercel.app/index.html">Kembali ke landing page</a></div>
   </div>
   <div style="text-align:right;margin-top:10px"><button type="button" class="mu" style="background:none;border:0;cursor:pointer;font-size:12px" onclick="A.togMore()">Opsi lainnya ${moreOpt?'&#9652;':'&#9662;'}</button></div>
   ${moreOpt?`<div class="lg-more"><div class="mu" style="margin-bottom:8px">Pratinjau dengan data contoh.</div><button type="button" class="btn o w" style="background:var(--card)" onclick="A.startDemo()">Buka mode demo</button></div>`:''}
