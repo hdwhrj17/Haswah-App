@@ -270,6 +270,18 @@ table{width:100%;border-collapse:collapse}td,th{padding:10px 8px;border-bottom:1
 .pub-soc a{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.12);color:#fff;text-decoration:none;font-size:12.5px;font-weight:600;border:1px solid rgba(255,255,255,.2);transition:background .15s}
 .pub-soc a:hover{background:rgba(255,255,255,.24)}
 .pub-foot{background:#0B1D3D;color:#fff;padding:22px 20px;text-align:center;font-size:12.5px}
+.pub-badge-open{display:inline-flex;align-items:center;gap:7px;padding:5px 13px;border-radius:999px;background:rgba(16,185,129,.18);border:1px solid rgba(52,211,153,.4);color:#A7F3D0;font-size:12px;font-weight:600;margin-bottom:14px}
+.pub-dot{width:7px;height:7px;border-radius:50%;background:#34D399;box-shadow:0 0 0 3px rgba(52,211,153,.25)}
+.pub-stats{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:16px}
+.pub-stats span{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);padding:5px 12px;border-radius:999px;font-size:11.5px;font-weight:600;color:rgba(255,255,255,.92)}
+.pub-promo{background:linear-gradient(135deg,#0B1D3D,#163A70);color:#fff;border-radius:18px;padding:15px 18px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;box-shadow:0 8px 22px rgba(11,29,61,.15)}
+.pub-best{display:inline-flex;align-items:center;gap:3px;background:linear-gradient(135deg,#D4AF37,#F3D27A);color:#0B1D3D;font-size:10px;font-weight:800;padding:2px 8px;border-radius:999px;letter-spacing:.03em;text-transform:uppercase}
+.pub-search{max-width:400px;margin:14px auto 0;position:relative}
+.pub-search input{margin-top:0;padding-left:36px;border-radius:999px;background:#fff}
+#app.dark .pub-search input{background:var(--sf)}
+.pub-search .ic{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--mu);pointer-events:none}
+.pub-wa-float{position:fixed;right:18px;bottom:18px;z-index:25;background:#16A34A;color:#fff;border-radius:999px;padding:10px 15px;display:inline-flex;align-items:center;gap:7px;font-weight:700;font-size:12.5px;text-decoration:none;box-shadow:0 10px 26px rgba(22,163,74,.38);transition:transform .15s}
+.pub-wa-float:hover{transform:translateY(-2px)}
 .lg-link{background:none;border:0;color:#1D4ED8;font-weight:600;text-decoration:underline;cursor:pointer;font-size:13px;padding:4px 0}
 #app.dark .lg-link{color:#60A5FA}
 .lg-more{background:var(--sf);border:1px solid var(--bd);border-radius:16px;padding:14px;margin-top:10px;text-align:center}
@@ -316,7 +328,7 @@ const S={
 const A={};window.A=A;
 
 let me=null,page='dash',cart=[],cat='Semua',q='',pay='Tunai',disc=0,paid=0,mode='admin',d1='',d2='',rows=[],pend={},cnote='',cpaid=false,mine=[],cartOrder=null,cartMember='',darkMode=false,lastRcp=null,btChar=null,btName='',db,auth,F,un=[];
-let cm='masuk',dres='',pq={n:0,tgl:''},po={n:0,tgl:''},mf={m:'bulan',v:today().slice(0,7),t:'masuk'},kf={m:today().slice(0,7),t:'semua',kat:'semua'},vf={m:today().slice(0,7),kat:'Semua',q:'',mode:'bulan'},prodTab='prod',modRows=[],optState={},sortP='az',sortB='az',authScreen='land',landCat='semua',moreOpt=false,deferredPrompt=null,hideInstall=false;
+let cm='masuk',dres='',pq={n:0,tgl:''},po={n:0,tgl:''},mf={m:'bulan',v:today().slice(0,7),t:'masuk'},kf={m:today().slice(0,7),t:'semua',kat:'semua'},vf={m:today().slice(0,7),kat:'Semua',q:'',mode:'bulan'},prodTab='prod',modRows=[],optState={},sortP='az',sortB='az',authScreen='land',landCat='semua',landQ='',moreOpt=false,deferredPrompt=null,hideInstall=false;
 const byName=(a,b,d=1)=>d*String(a.nama||'').localeCompare(String(b.nama||''),'id',{sensitivity:'base'});
 const sortSel=(fn,v)=>`<select style="width:auto;min-width:98px;padding:7px 10px;font-size:12px" onchange="${fn}(this.value)"><option value="az" ${v==='az'?'selected':''}>Urut A-Z</option><option value="za" ${v==='za'?'selected':''}>Urut Z-A</option></select>`;
 
@@ -624,12 +636,19 @@ const descOf=p=>{
   const f=FALLBACK_MENU.find(x=>x.nama.toLowerCase()===(p.nama||'').toLowerCase());
   return f?f.desc:'Racikan minuman pilihan '+(p.kategori||'Haswah')+' dengan bahan berkualitas.';
 };
+const BEST_DEFAULT=['aren latte','matcha latte','caramel macchiato','strawberry matcha'];
 const landingView=()=>{
   const live=S.products.filter(p=>p.aktif!==false);
   const src=[...(live.length?live:FALLBACK_MENU)].sort((a,b)=>byName(a,b,1));
   const cats=['semua',...new Set(src.map(p=>p.kategori||'Lainnya'))];
-  const list=src.filter(p=>landCat==='semua'||(p.kategori||'Lainnya')===landCat);
+  const q=landQ.trim().toLowerCase();
+  const list=src.filter(p=>(landCat==='semua'||(p.kategori||'Lainnya')===landCat)&&(!q||(p.nama||'').toLowerCase().includes(q)||descOf(p).toLowerCase().includes(q)||(p.kategori||'').toLowerCase().includes(q)));
+  const soldMap={};S.orders.filter(o=>o.status!=='batal').forEach(o=>(o.items||[]).forEach(i=>{const k=(i.nama||'').toLowerCase();if(k)soldMap[k]=(soldMap[k]||0)+(+i.qty||1)}));
+  const topSold=Object.entries(soldMap).sort((a,b)=>b[1]-a[1]).slice(0,4).map(x=>x[0]);
+  const bestSet=new Set(topSold.length?topSold:BEST_DEFAULT);
   const shop=S.settings.namaUsaha||'Haswah';
+  const jam=S.settings.jamBuka||'Setiap Hari · 09.00 – 22.00 WIB';
+  const almt=S.settings.alamat||'Kunjungi outlet kami via Google Maps di bawah ini';
   const sc=id=>`document.getElementById('${id}')?.scrollIntoView({behavior:'smooth'});return false`;
   return`<div class="pub">
     <header class="pub-top">
@@ -651,7 +670,8 @@ const landingView=()=>{
       </div>
     </header>
     <section class="pub-hero">
-      <img src="${LOGO}" alt="${esc(shop)}" style="width:74px;height:74px;border-radius:20px;box-shadow:0 10px 26px rgba(0,0,0,.35);margin-bottom:10px">
+      <div class="pub-badge-open"><span class="pub-dot"></span>Buka · ${esc(jam)}</div>
+      <br><img src="${LOGO}" alt="${esc(shop)}" style="width:74px;height:74px;border-radius:20px;box-shadow:0 10px 26px rgba(0,0,0,.35);margin-bottom:10px">
       <h1 style="margin:0;font-size:32px;letter-spacing:.06em;font-weight:700">${esc(shop).toUpperCase()}</h1>
       <div class="pub-gold">A Cup in Hand, The Power to Stand</div>
       <div style="max-width:520px;margin:6px auto 18px;font-size:13.5px;opacity:.88">Nikmati racikan kopi dan minuman non-kopi pilihan dari bahan berkualitas. Pesan lebih mudah, pantau antrian real-time, dan kumpulkan poin loyalty.</div>
@@ -659,23 +679,37 @@ const landingView=()=>{
         <button class="btn" style="background:#fff;color:#0B1D3D;border:0;border-radius:999px;padding:10px 22px" onclick="A.goLogin('cust')">${ic('cup',16)} Pesan Sekarang</button>
         <button class="btn" style="background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:10px 20px" onclick="document.getElementById('pub_menu')?.scrollIntoView({behavior:'smooth'})">Lihat Daftar Menu</button>
       </div>
+      <div class="pub-stats">
+        <span>${src.length}+ Pilihan Menu</span>
+        <span>Atur Cup, Gula &amp; Es</span>
+        <span>Antrian Real-Time</span>
+      </div>
     </section>
     <main class="pub-wrap">
       ${installBanner()}
+      <div class="pub-promo">
+        <div>
+          <div class="b" style="font-size:14.5px;color:#F3D27A">Kustomisasi Rasa &amp; Poin Loyalty</div>
+          <div style="font-size:12.5px;opacity:.9;margin-top:2px">Pilih ukuran cup, level gula, level es, hingga add-on favorit Anda — plus kumpulkan poin tiap transaksi.</div>
+        </div>
+        <button class="btn s" style="background:#F3D27A;color:#0B1D3D;border:0;border-radius:999px;padding:8px 16px;font-weight:700" onclick="A.goLogin('cust')">Pesan &amp; Kumpulkan Poin</button>
+      </div>
       <section id="pub_menu" class="pub-cream">
         <div style="text-align:center">
           <div class="b" style="font-size:22px;color:#0B1D3D;letter-spacing:.03em">DAFTAR MENU ${esc(shop).toUpperCase()}</div>
           <div class="pub-gold" style="color:#8A6D1B;margin-top:4px">Made With Quality Ingredients</div>
         </div>
+        <div class="pub-search">${ic('search',15)}<input id="pub_q" value="${esc(landQ)}" placeholder="Cari menu favorit (mis. Matcha, Aren, Latte)..." oninput="A.landQ(this.value)"></div>
         <div class="chips" style="flex-wrap:wrap;justify-content:center">${cats.map(c=>`<button class="chip ${landCat===c?'on':''}" onclick="A.landCat('${esc(c)}')">${c==='semua'?'Semua Menu':esc(c)}</button>`).join('')}</div>
-        <div class="pub-mgrid">${list.map((p,idx)=>`<div class="pub-mcard" onclick="A.goLogin('cust')">
+        ${list.length?`<div class="pub-mgrid">${list.map((p,idx)=>`<div class="pub-mcard" onclick="A.goLogin('cust')">
           <div class="pub-thumb">${p.gambar?`<img src="${p.gambar}" alt="${esc(p.nama)}">`:ic('cup',26)}</div>
           <div style="flex:1;min-width:0">
-            <div class="row sp" style="gap:6px;margin-bottom:3px"><span class="pub-num">${String(idx+1).padStart(2,'0')}</span><span class="pub-price">${fmtK(p.hargaJual)}</span></div>
+            <div class="row sp" style="gap:6px;margin-bottom:4px"><div class="row" style="gap:5px"><span class="pub-num">${String(idx+1).padStart(2,'0')}</span>${bestSet.has((p.nama||'').toLowerCase())?`<span class="pub-best">${ic('star',10)} Best Seller</span>`:''}</div><span class="pub-price">${fmtK(p.hargaJual)}</span></div>
             <div class="b" style="font-size:14px;color:#0B1D3D;line-height:1.25">${esc(p.nama)}</div>
             <div class="mu" style="font-size:11px;margin-top:2px;line-height:1.35">${esc(descOf(p))}</div>
           </div>
-        </div>`).join('')}</div>
+        </div>`).join('')}</div>`:`<div style="text-align:center;padding:24px 10px;color:var(--mu);font-size:13px">Menu tidak ditemukan untuk pencarian "<b>${esc(landQ)}</b>".</div>`}
+        <div class="mu" style="text-align:center;font-size:11.5px;margin-top:16px">Klik menu manapun untuk langsung memesan &middot; Tersedia pilihan Ukuran Cup, Level Gula, Level Es, &amp; Add-On.</div>
       </section>
 
       <section id="pub_about" class="card" style="margin-top:20px;padding:22px">
@@ -690,7 +724,11 @@ const landingView=()=>{
 
       <section id="pub_contact" class="card" style="margin-top:16px;padding:22px">
         <div class="b" style="font-size:19px;color:var(--ac);margin-bottom:6px">Contact Us &#183; Hubungi Kami</div>
-        <div class="mu" style="font-size:13px;margin-bottom:14px">Kunjungi outlet kami atau hubungi langsung melalui kanal resmi di bawah ini:</div>
+        <div class="mu" style="font-size:13px;margin-bottom:10px">Kunjungi outlet kami atau hubungi langsung melalui kanal resmi di bawah ini:</div>
+        <div class="row sp" style="flex-wrap:wrap;gap:8px;background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:10px 14px;margin-bottom:14px;font-size:12.5px">
+          <div><b>Alamat:</b> ${esc(almt)}</div>
+          <div><b>Jam Buka:</b> ${esc(jam)}</div>
+        </div>
         <div class="g g4">
           <a class="qa" style="text-decoration:none;color:inherit" href="https://wa.me/6281313080924" target="_blank" rel="noopener"><i class="qic">${ic('wa',19)}</i><div class="b">WhatsApp</div><div class="mu">0813-1308-0924</div></a>
           <a class="qa" style="text-decoration:none;color:inherit" href="https://www.instagram.com/haswah.outlet/" target="_blank" rel="noopener"><i class="qic">${ic('ig',19)}</i><div class="b">Instagram</div><div class="mu">@haswah.outlet</div></a>
@@ -709,9 +747,11 @@ const landingView=()=>{
       </div>
       <div style="opacity:.78">Made With Quality Ingredients</div>
     </footer>
+    <a class="pub-wa-float" href="https://wa.me/6281313080924" target="_blank" rel="noopener" title="Chat WhatsApp Haswah">${ic('wa',18)} Chat WA</a>
   </div>`;
 };
 A.landCat=c=>{landCat=c;render()};
+A.landQ=v=>{landQ=v;render();const el=$('pub_q');if(el){el.focus();el.setSelectionRange(v.length,v.length)}};
 A.goLogin=m=>{if(m)mode=m;authScreen='login';render();$('app').scrollTop=0};
 A.goLand=()=>{authScreen='land';render();$('app').scrollTop=0};
 A.togMore=()=>{moreOpt=!moreOpt;render()};
@@ -986,7 +1026,7 @@ fav(){const d=favData(),kats=['Semua',...new Set([...S.products.map(p=>p.kategor
 
 usr(){return head('Pengguna & Member','Kelola akun kasir dan poin pelanggan')+`<button class="btn a" onclick="A.uf()">+ Tambah Akun Kasir</button><div class="sec">Akun Kasir (${S.users.length})</div><div class="card">${S.users.length?S.users.map(u=>`<div class="ln row sp"><div><div class="b">${esc(u.nama)} ${u.aktif?'':'<span class="bd er">Nonaktif</span>'}</div><div class="mu">@${esc(u.username)}</div></div><div class="row"><button class="btn s o" onclick="A.uf('${u.id}')">Edit</button><button class="btn s d" onclick="A.del('users','${u.id}')">Hapus</button></div></div>`).join(''):em('Belum ada akun kasir')}</div>`+custCard()},
 
-set(){const s=S.settings,g=k=>(pend[k]??s[k])||'';return head('Pengaturan Usaha','Konfigurasi toko, notifikasi HP real-time, poin, WhatsApp, dan printer')+`<div class="card" style="max-width:540px"><label>Nama usaha</label><input id="f1" value="${esc(s.namaUsaha)}"><label>Alamat</label><input id="f2" value="${esc(s.alamat)}"><label>Pajak (%)</label><input id="f3" type="number" min="0" max="100" step="any" value="${s.pajakPersen||0}"><label>Target margin (%)</label><input id="f4" type="number" min="0" max="95" value="${s.targetMarginPersen||60}">
+set(){const s=S.settings,g=k=>(pend[k]??s[k])||'';return head('Pengaturan Usaha','Konfigurasi toko, notifikasi HP real-time, poin, WhatsApp, dan printer')+`<div class="card" style="max-width:540px"><label>Nama usaha</label><input id="f1" value="${esc(s.namaUsaha)}"><label>Alamat</label><input id="f2" value="${esc(s.alamat)}"><label>Jam operasional (tampil di Landing Page)</label><input id="f_jam" value="${esc(s.jamBuka||'')}" placeholder="Contoh: Setiap Hari · 09.00 – 22.00 WIB"><label>Pajak (%)</label><input id="f3" type="number" min="0" max="100" step="any" value="${s.pajakPersen||0}"><label>Target margin (%)</label><input id="f4" type="number" min="0" max="95" value="${s.targetMarginPersen||60}">
   <div class="b" style="margin-top:18px;color:var(--ac)">Notifikasi Real-Time HP</div>
   <label>Push Layar Kunci HP (ntfy.sh - masuk HP meski browser ditutup)</label><select id="fn1"><option value="0" ${!s.ntfyAktif?'selected':''}>Nonaktif</option><option value="1" ${s.ntfyAktif?'selected':''}>Aktif</option></select>
   <label>Topic Rahasia ntfy</label><div class="row"><input id="fn2" value="${esc(s.ntfyTopic||'')}" placeholder="Contoh: haswah-toko-8472" style="flex:1"><button class="btn s o" onclick="A.genNtfy()">Buat Acak</button><button class="btn s a" onclick="A.testNtfy()">Tes</button></div><div class="mu" style="margin-top:4px">Install app <b>ntfy</b> di HP (Play Store/App Store) lalu subscribe ke topic di atas untuk menerima notifikasi pesanan baru secara real-time di layar kunci HP.</div>
@@ -998,7 +1038,7 @@ set(){const s=S.settings,g=k=>(pend[k]??s[k])||'';return head('Pengaturan Usaha'
   <div class="b" style="margin-top:18px;color:var(--ac)">Pembayaran</div>${imgBox('qris',g('qris'),'Gambar QRIS')}<label>Info rekening transfer</label><input id="f5" value="${esc(s.infoTransfer||'')}" placeholder="Contoh: BCA 1234567890 a.n. Haswah">${imgBox('transfer',g('transfer'),'Gambar rekening / QR transfer (opsional)')}<button class="btn a w" style="margin-top:16px" onclick="A.ts()">Simpan Pengaturan</button></div>`+diagCard()+resetCard()}};
 
 A.ts=async()=>{const s=S.settings,o={
-  namaUsaha:$('f1').value.trim()||'Haswah',alamat:$('f2').value.trim(),pajakPersen:+$('f3').value||0,targetMarginPersen:Math.min(95,+$('f4').value||60),
+  namaUsaha:$('f1').value.trim()||'Haswah',alamat:$('f2').value.trim(),jamBuka:$('f_jam').value.trim(),pajakPersen:+$('f3').value||0,targetMarginPersen:Math.min(95,+$('f4').value||60),
   ntfyAktif:$('fn1').value==='1',ntfyTopic:$('fn2').value.trim().replace(/\s+/g,'-'),waNotifToko:$('fn3').value==='1',notifStok:$('fn4').value==='1',
   poinAktif:$('fp1').value==='1',poinNominal:Math.max(100,+$('fp2').value||10000),poinDapat:Math.max(1,+$('fp3').value||1),
   waToko:$('f6').value.replace(/\D/g,''),waPesanSiap:$('fw1').value.trim(),waApiToken:$('fw2').value.trim(),
