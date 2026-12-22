@@ -240,51 +240,7 @@ table{width:100%;border-collapse:collapse}td,th{padding:10px 8px;border-bottom:1
 .cc{background:rgba(255,255,255,.25);color:#fff;border-radius:99px;padding:1px 7px;font-size:10.5px;font-weight:700;margin-left:auto}.cc:empty{display:none}
 .trk{display:flex;margin:12px 0}.trk div{flex:1;text-align:center;font-size:11px;color:var(--mu)}.trk i{display:block;width:12px;height:12px;border-radius:50%;background:var(--bd);margin:0 auto 4px}.trk .on{color:var(--ac);font-weight:600}.trk .on i{background:var(--ac)}
 .lk{background:none;border:0;color:var(--ac);font-weight:600;cursor:pointer;padding:4px 0;font-size:12.5px}
-/* ===== PUBLIC LANDING PAGE & IMAGE-1 LOGIN ===== */
-.pub{min-height:100%;background:var(--bg);color:var(--tx);display:flex;flex-direction:column}
-.pub-top{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--bd);padding:12px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}
-#app.dark .pub-top{background:rgba(13,27,53,.92)}
-.pub-brand{display:flex;align-items:center;gap:10px;min-width:0}
-.pub-brand img{width:38px;height:38px;border-radius:11px;box-shadow:0 4px 12px rgba(11,29,61,.2);flex:none}
-.pub-hero{background:linear-gradient(145deg,#06132A 0%,#0B1D3D 55%,#163A70 100%);color:#fff;padding:34px 20px 44px;text-align:center;border-radius:0 0 38px 38px;position:relative;overflow:hidden}
-.pub-hero::after{content:'';position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(212,175,55,.16),transparent 70%);pointer-events:none}
-.pub-gold{display:flex;align-items:center;justify-content:center;gap:12px;margin:10px auto;max-width:420px;color:#F3D27A;font-size:11.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase}
-.pub-gold::before,.pub-gold::after{content:'';flex:1;height:1.5px;background:linear-gradient(90deg,transparent,#D4AF37,transparent)}
-.pub-wrap{max-width:1120px;width:100%;margin:0 auto;padding:22px 16px 36px;flex:1}
-.pub-cream{background:#FAF6EE;border:1px solid #E6DEC8;border-radius:24px;padding:20px;box-shadow:var(--sh)}
-#app.dark .pub-cream{background:var(--card);border-color:var(--bd)}
-.pub-mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;margin-top:16px}
-.pub-mcard{background:#fff;border:1px solid #E8E0CC;border-radius:18px;padding:12px;display:flex;gap:12px;align-items:center;position:relative;transition:transform .15s,box-shadow .15s;cursor:pointer}
-.pub-mcard:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(11,29,61,.1)}
-#app.dark .pub-mcard{background:var(--sf);border-color:var(--bd)}
-.pub-thumb{width:72px;height:72px;border-radius:14px;background:var(--sf);border:1px solid #E8E0CC;overflow:hidden;flex:none;display:grid;place-items:center;color:var(--ac)}
-.pub-thumb img{width:100%;height:100%;object-fit:cover;display:block}
-.pub-num{width:24px;height:24px;border-radius:50%;background:#0B1D3D;color:#fff;font-size:10.5px;font-weight:700;display:grid;place-items:center;flex:none}
-.pub-price{display:inline-block;background:#0B1D3D;color:#fff;font-weight:700;font-size:12px;padding:3px 11px;border-radius:999px;flex:none}
-#app.dark .pub-price{background:var(--ac)}
-.pub-right{display:flex;align-items:center;gap:8px;margin-left:auto;flex-wrap:wrap;justify-content:flex-end}
-.pub-nav{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
-.pub-nav a{display:inline-flex;align-items:center;gap:5px;text-decoration:none;color:var(--tx2);font-size:12.5px;font-weight:600;padding:6px 10px;border-radius:999px;transition:background .15s,color .15s;white-space:nowrap}
-.pub-nav a:hover{background:var(--sf);color:var(--ac)}
-@media(max-width:640px){.pub-top{flex-wrap:wrap;gap:8px}.pub-right{width:100%;justify-content:space-between}.pub-nav{order:2;width:100%;justify-content:flex-end;border-top:1px solid var(--bd);padding-top:8px}}
-.pub-soc{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin:14px 0}
-.pub-soc a{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.12);color:#fff;text-decoration:none;font-size:12.5px;font-weight:600;border:1px solid rgba(255,255,255,.2);transition:background .15s}
-.pub-soc a:hover{background:rgba(255,255,255,.24)}
-.pub-foot{background:#0B1D3D;color:#fff;padding:22px 20px;text-align:center;font-size:12.5px}
-.pub-badge-open{display:inline-flex;align-items:center;gap:7px;padding:5px 13px;border-radius:999px;background:rgba(16,185,129,.18);border:1px solid rgba(52,211,153,.4);color:#A7F3D0;font-size:12px;font-weight:600;margin-bottom:14px}
-.pub-badge-open.closed{background:rgba(239,68,68,.2);border-color:rgba(248,113,113,.45);color:#FECACA}
-.pub-dot{width:7px;height:7px;border-radius:50%;background:#34D399;box-shadow:0 0 0 3px rgba(52,211,153,.25)}
-.pub-badge-open.closed .pub-dot{background:#F87171;box-shadow:0 0 0 3px rgba(248,113,113,.25)}
-.pub-stats{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:16px}
-.pub-stats span{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);padding:5px 12px;border-radius:999px;font-size:11.5px;font-weight:600;color:rgba(255,255,255,.92)}
-.pub-promo{background:linear-gradient(135deg,#0B1D3D,#163A70);color:#fff;border-radius:18px;padding:15px 18px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;box-shadow:0 8px 22px rgba(11,29,61,.15)}
-.pub-best{display:inline-flex;align-items:center;gap:3px;background:linear-gradient(135deg,#D4AF37,#F3D27A);color:#0B1D3D;font-size:10px;font-weight:800;padding:2px 8px;border-radius:999px;letter-spacing:.03em;text-transform:uppercase}
-.pub-search{max-width:400px;margin:14px auto 0;position:relative}
-.pub-search input{margin-top:0;padding-left:36px;border-radius:999px;background:#fff}
-#app.dark .pub-search input{background:var(--sf)}
-.pub-search .ic{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--mu);pointer-events:none}
-.pub-wa-float{position:fixed;right:18px;bottom:18px;z-index:25;background:#16A34A;color:#fff;border-radius:999px;padding:10px 15px;display:inline-flex;align-items:center;gap:7px;font-weight:700;font-size:12.5px;text-decoration:none;box-shadow:0 10px 26px rgba(22,163,74,.38);transition:transform .15s}
-.pub-wa-float:hover{transform:translateY(-2px)}
+/* ===== LOGIN PAGE ===== */
 .lg-link{background:none;border:0;color:#1D4ED8;font-weight:600;text-decoration:underline;cursor:pointer;font-size:13px;padding:4px 0}
 #app.dark .lg-link{color:#60A5FA}
 .lg-more{background:var(--sf);border:1px solid var(--bd);border-radius:16px;padding:14px;margin-top:10px;text-align:center}
@@ -331,7 +287,7 @@ const S={
 const A={};window.A=A;
 
 let me=null,page='dash',cart=[],cat='Semua',q='',pay='Tunai',disc=0,paid=0,mode='admin',d1='',d2='',rows=[],pend={},cnote='',cpaid=false,mine=[],cartOrder=null,cartMember='',darkMode=false,lastRcp=null,btChar=null,btName='',db,auth,F,un=[];
-let cm='masuk',dres='',pq={n:0,tgl:''},po={n:0,tgl:''},mf={m:'bulan',v:today().slice(0,7),t:'masuk'},kf={m:today().slice(0,7),t:'semua',kat:'semua'},vf={m:today().slice(0,7),kat:'Semua',q:'',mode:'bulan'},prodTab='prod',modRows=[],optState={},sortP='az',sortB='az',authScreen='land',landCat='semua',landQ='',moreOpt=false,deferredPrompt=null,hideInstall=false;
+let cm='masuk',dres='',pq={n:0,tgl:''},po={n:0,tgl:''},mf={m:'bulan',v:today().slice(0,7),t:'masuk'},kf={m:today().slice(0,7),t:'semua',kat:'semua'},vf={m:today().slice(0,7),kat:'Semua',q:'',mode:'bulan'},prodTab='prod',modRows=[],optState={},sortP='az',sortB='az',moreOpt=false,deferredPrompt=null,hideInstall=false;
 const byName=(a,b,d=1)=>d*String(a.nama||'').localeCompare(String(b.nama||''),'id',{sensitivity:'base'});
 const sortSel=(fn,v)=>`<select style="width:auto;min-width:98px;padding:7px 10px;font-size:12px" onchange="${fn}(this.value)"><option value="az" ${v==='az'?'selected':''}>Urut A-Z</option><option value="za" ${v==='za'?'selected':''}>Urut Z-A</option></select>`;
 
@@ -609,174 +565,7 @@ function listen(){if(IS_PREVIEW)return;seenWait=new Set();waitInit=false;seenLow
 
 function enter(u){me=u;page={admin:'dash',kasir:'kasir',cust:'cmenu'}[u.role];listen();render()}
 
-// ===== LANDING PAGE PUBLIK & LOGIN =====
-const FALLBACK_MENU=[
-  {nama:'Americano',kategori:'Coffee Series',hargaJual:10000,desc:'Bold espresso with refreshing water.'},
-  {nama:'Americano Lemon',kategori:'Coffee Series',hargaJual:12000,desc:'Americano with fresh lemon for a refreshing taste.'},
-  {nama:'Americano Honey',kategori:'Coffee Series',hargaJual:12000,desc:'Smooth americano with natural honey finish.'},
-  {nama:'Coffee Latte',kategori:'Coffee Series',hargaJual:12000,desc:'Espresso blended with creamy fresh milk.'},
-  {nama:'Aren Latte',kategori:'Coffee Series',hargaJual:12000,desc:'Espresso, fresh milk, and natural palm sugar.'},
-  {nama:'Caramel Latte',kategori:'Coffee Series',hargaJual:12000,desc:'Smooth coffee with rich caramel flavor.'},
-  {nama:'Vanilla Latte',kategori:'Coffee Series',hargaJual:12000,desc:'Aromatic vanilla combined with creamy latte.'},
-  {nama:'Caramel Macchiato',kategori:'Coffee Series',hargaJual:12000,desc:'Espresso, creamy milk, vanilla, and caramel.'},
-  {nama:'Butterscotch',kategori:'Coffee Series',hargaJual:13000,desc:'Smooth coffee blended with rich butterscotch.'},
-  {nama:'Salted Caramel Mocha',kategori:'Coffee Series',hargaJual:14000,desc:'Rich chocolate coffee with salted caramel.'},
-  {nama:'Palm Sugar Mocha',kategori:'Coffee Series',hargaJual:14000,desc:'Chocolate coffee with natural palm sugar.'},
-  {nama:'Matcha Latte',kategori:'Non-Coffee Series',hargaJual:12000,desc:'Premium matcha blended with creamy fresh milk.'},
-  {nama:'Strawberry Matcha',kategori:'Non-Coffee Series',hargaJual:14000,desc:'Matcha blend with strawberry for a fresh taste.'},
-  {nama:'Palm Sugar Matcha',kategori:'Non-Coffee Series',hargaJual:14000,desc:'Matcha with natural palm sugar sweetness.'},
-  {nama:'Green Tea Latte',kategori:'Non-Coffee Series',hargaJual:10000,desc:'Refreshing green tea blended with creamy milk.'},
-  {nama:'Thai Tea Latte',kategori:'Non-Coffee Series',hargaJual:10000,desc:'Authentic Thai tea with creamy milk.'},
-  {nama:'Green Tea',kategori:'Non-Coffee Series',hargaJual:8000,desc:'Refreshing green tea with clean flavor.'},
-  {nama:'Thai Tea',kategori:'Non-Coffee Series',hargaJual:8000,desc:'Authentic Thai tea with bold flavor.'},
-  {nama:'Strawberry Milk',kategori:'Non-Coffee Series',hargaJual:12000,desc:'Fresh milk with strawberry.'},
-  {nama:'Choco Milk',kategori:'Non-Coffee Series',hargaJual:12000,desc:'Creamy milk with rich chocolate flavor.'},
-  {nama:'Caramel Milk',kategori:'Non-Coffee Series',hargaJual:10000,desc:'Creamy milk with rich caramel flavor.'},
-  {nama:'Lemonade',kategori:'Non-Coffee Series',hargaJual:8000,desc:'Fresh lemon drink with bright refreshing taste.'}
-];
-const fmtK=n=>n>=1000&&n%1000===0?(n/1000)+'K':R(n);
-const descOf=p=>{
-  if(p.deskripsi||p.desc)return p.deskripsi||p.desc;
-  const f=FALLBACK_MENU.find(x=>x.nama.toLowerCase()===(p.nama||'').toLowerCase());
-  return f?f.desc:'Racikan minuman pilihan '+(p.kategori||'Haswah')+' dengan bahan berkualitas.';
-};
-const BEST_DEFAULT=['aren latte','matcha latte','caramel macchiato','strawberry matcha'];
-const outletStatus=()=>{
-  const lp=S.settings.lp||{},mode=lp.statusMode||'auto',open=lp.openTime||'09:00',close=lp.closeTime||'22:00';
-  const toM=t=>{const[h,m]=(t||'0:0').split(':').map(Number);return (h||0)*60+(m||0)};
-  const now=new Date(),cur=now.getHours()*60+now.getMinutes(),oM=toM(open),cM=toM(close);
-  let isOpen=mode==='open'?true:mode==='closed'?false:(oM<=cM?(cur>=oM&&cur<cM):(cur>=oM||cur<cM));
-  const hoursText=S.settings.jamBuka||`Setiap Hari · ${open.replace(':','.')} – ${close.replace(':','.')} WIB`;
-  return{isOpen,label:isOpen?'Sedang Buka':'Sedang Tutup',hoursText,open,close,mode};
-};
-const landingView=()=>{
-  const live=S.products.filter(p=>p.aktif!==false);
-  const src=[...(live.length?live:FALLBACK_MENU)].sort((a,b)=>byName(a,b,1));
-  const cats=['semua',...new Set(src.map(p=>p.kategori||'Lainnya'))];
-  const q=landQ.trim().toLowerCase();
-  const list=src.filter(p=>(landCat==='semua'||(p.kategori||'Lainnya')===landCat)&&(!q||(p.nama||'').toLowerCase().includes(q)||descOf(p).toLowerCase().includes(q)||(p.kategori||'').toLowerCase().includes(q)));
-  const soldMap={};S.orders.filter(o=>o.status!=='batal').forEach(o=>(o.items||[]).forEach(i=>{const k=(i.nama||'').toLowerCase();if(k)soldMap[k]=(soldMap[k]||0)+(+i.qty||1)}));
-  const topSold=Object.entries(soldMap).sort((a,b)=>b[1]-a[1]).slice(0,4).map(x=>x[0]);
-  const bestSet=new Set(topSold.length?topSold:BEST_DEFAULT);
-  const s=S.settings,lp=s.lp||{},st=outletStatus();
-  const shop=s.namaUsaha||'Haswah';
-  const almt=s.alamat||'Kunjungi outlet kami via Google Maps di bawah ini';
-  const tag=lp.tagline||'A Cup in Hand, The Power to Stand';
-  const heroSub=lp.heroSub||'Nikmati racikan kopi dan minuman non-kopi pilihan dari bahan berkualitas. Pesan lebih mudah, pantau antrian real-time, dan kumpulkan poin loyalty.';
-  const promoTitle=lp.promoTitle||'Kustomisasi Rasa & Poin Loyalty';
-  const promoDesc=lp.promoDesc||'Pilih ukuran cup, level gula, level es, hingga add-on favorit Anda — plus kumpulkan poin tiap transaksi.';
-  const aboutText=lp.aboutText||`${shop} hadir dengan semangat "A Cup in Hand, The Power to Stand" — menyajikan kopi dan minuman non-kopi berkualitas dengan cita rasa konsisten, takaran bahan terukur, serta kemudahan pemesanan digital melalui antrian real-time dan program poin pelanggan.`;
-  const waNum=(s.waToko||'6281313080924').replace(/\D/g,'');
-  const waHref=`https://wa.me/${waNum.startsWith('0')?'62'+waNum.slice(1):waNum}`;
-  const igUrl=lp.igUrl||'https://www.instagram.com/haswah.outlet/';
-  const ttUrl=lp.ttUrl||'https://www.tiktok.com/@haswah.outlet?lang=id-ID';
-  const mapUrl=lp.mapsUrl||'https://maps.app.goo.gl/wdqE9dkceYfaSpJW7';
-  const showPromo=lp.showPromo!==false,showAbout=lp.showAbout!==false,showContact=lp.showContact!==false,showWa=lp.showWa!==false;
-  const sc=id=>`document.getElementById('${id}')?.scrollIntoView({behavior:'smooth'});return false`;
-  return`<div class="pub">
-    <header class="pub-top">
-      <div class="pub-brand">
-        <img src="${LOGO}" alt="${esc(shop)}">
-        <div style="min-width:0">
-          <div class="b" style="font-size:16px;color:var(--ac);line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(shop)}</div>
-          <div class="mu" style="font-size:11px">Coffee &amp; Non-Coffee Series</div>
-        </div>
-      </div>
-      <div class="pub-right">
-        <nav class="pub-nav">
-          <a href="#pub_menu" onclick="${sc('pub_menu')}">${ic('cup',14)} Menu</a>
-          ${showAbout?`<a href="#pub_about" onclick="${sc('pub_about')}">${ic('info',14)} About Us</a>`:''}
-          ${showContact?`<a href="#pub_contact" onclick="${sc('pub_contact')}">${ic('pin',14)} Contact Us</a>`:''}
-        </nav>
-        <div class="row" style="gap:8px;flex:none">
-          <button class="ibtn" title="Ganti Tema" onclick="A.dark()">${ic(darkMode?'sun':'moon',17)}</button>
-          <button class="btn a s" style="border-radius:999px;padding:8px 15px" onclick="A.goLogin('cust')">${ic('lock',14)} Masuk Aplikasi</button>
-        </div>
-      </div>
-    </header>
-    <section class="pub-hero">
-      <img src="${LOGO}" alt="${esc(shop)}" style="width:74px;height:74px;border-radius:20px;box-shadow:0 10px 26px rgba(0,0,0,.35);margin-bottom:10px">
-      <h1 style="margin:0;font-size:32px;letter-spacing:.06em;font-weight:700">${esc(shop).toUpperCase()}</h1>
-      <div class="pub-gold">${esc(tag)}</div>
-      <div style="max-width:520px;margin:6px auto 12px;font-size:13.5px;opacity:.88">${esc(heroSub)}</div>
-      <div><span class="pub-badge-open ${st.isOpen?'':'closed'}"><span class="pub-dot"></span>${st.label} · ${esc(st.hoursText)}</span></div>
-      <div class="row" style="justify-content:center;flex-wrap:wrap;gap:10px">
-        <button class="btn" style="background:#fff;color:#0B1D3D;border:0;border-radius:999px;padding:10px 22px" onclick="A.goLogin('cust')">${ic('cup',16)} Pesan Sekarang</button>
-        <button class="btn" style="background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:10px 20px" onclick="document.getElementById('pub_menu')?.scrollIntoView({behavior:'smooth'})">Lihat Daftar Menu</button>
-      </div>
-    </section>
-    <main class="pub-wrap">
-      ${installBanner()}
-      ${showPromo?`<div class="pub-promo">
-        <div>
-          <div class="b" style="font-size:14.5px;color:#F3D27A">${esc(promoTitle)}</div>
-          <div style="font-size:12.5px;opacity:.9;margin-top:2px">${esc(promoDesc)}</div>
-        </div>
-        <button class="btn s" style="background:#F3D27A;color:#0B1D3D;border:0;border-radius:999px;padding:8px 16px;font-weight:700" onclick="A.goLogin('cust')">Pesan &amp; Kumpulkan Poin</button>
-      </div>`:''}
-      <section id="pub_menu" class="pub-cream">
-        <div style="text-align:center">
-          <div class="b" style="font-size:22px;color:#0B1D3D;letter-spacing:.03em">DAFTAR MENU ${esc(shop).toUpperCase()}</div>
-          <div class="pub-gold" style="color:#8A6D1B;margin-top:4px">Made With Quality Ingredients</div>
-        </div>
-        <div class="pub-search">${ic('search',15)}<input id="pub_q" value="${esc(landQ)}" placeholder="Cari menu favorit (mis. Matcha, Aren, Latte)..." oninput="A.landQ(this.value)"></div>
-        <div class="chips" style="flex-wrap:wrap;justify-content:center">${cats.map(c=>`<button class="chip ${landCat===c?'on':''}" onclick="A.landCat('${esc(c)}')">${c==='semua'?'Semua Menu':esc(c)}</button>`).join('')}</div>
-        ${list.length?`<div class="pub-mgrid">${list.map((p,idx)=>`<div class="pub-mcard" onclick="A.goLogin('cust')">
-          <div class="pub-thumb">${p.gambar?`<img src="${p.gambar}" alt="${esc(p.nama)}">`:ic('cup',26)}</div>
-          <div style="flex:1;min-width:0">
-            <div class="row sp" style="gap:6px;margin-bottom:4px"><div class="row" style="gap:5px"><span class="pub-num">${String(idx+1).padStart(2,'0')}</span>${bestSet.has((p.nama||'').toLowerCase())?`<span class="pub-best">${ic('star',10)} Best Seller</span>`:''}</div><span class="pub-price">${fmtK(p.hargaJual)}</span></div>
-            <div class="b" style="font-size:14px;color:#0B1D3D;line-height:1.25">${esc(p.nama)}</div>
-            <div class="mu" style="font-size:11px;margin-top:2px;line-height:1.35">${esc(descOf(p))}</div>
-          </div>
-        </div>`).join('')}</div>`:`<div style="text-align:center;padding:24px 10px;color:var(--mu);font-size:13px">Menu tidak ditemukan untuk pencarian "<b>${esc(landQ)}</b>".</div>`}
-        <div class="mu" style="text-align:center;font-size:11.5px;margin-top:16px">Klik menu manapun untuk langsung memesan &middot; Tersedia pilihan Ukuran Cup, Level Gula, Level Es, &amp; Add-On.</div>
-      </section>
-
-      ${showAbout?`<section id="pub_about" class="card" style="margin-top:20px;padding:22px">
-        <div class="b" style="font-size:19px;color:var(--ac);margin-bottom:6px">About Us &#183; Tentang ${esc(shop)}</div>
-        <div class="mu" style="font-size:13px;line-height:1.65;color:var(--tx2)">${esc(aboutText)}</div>
-        <div class="g g3" style="margin-top:14px">
-          <div class="qa"><i class="qic">${ic('cup',19)}</i><div class="b">Quality Ingredients</div><div class="mu">Biji kopi pilihan, susu segar, &amp; gula aren alami</div></div>
-          <div class="qa"><i class="qic">${ic('bell',19)}</i><div class="b">Antrian Real-Time</div><div class="mu">Pesan dari HP tanpa perlu antre lama di kasir</div></div>
-          <div class="qa"><i class="qic">${ic('star',19)}</i><div class="b">Poin &amp; Kustomisasi</div><div class="mu">Atur cup, level gula, es, dan kumpulkan poin</div></div>
-        </div>
-      </section>`:''}
-
-      ${showContact?`<section id="pub_contact" class="card" style="margin-top:16px;padding:22px">
-        <div class="row sp" style="flex-wrap:wrap;gap:8px;margin-bottom:6px">
-          <div class="b" style="font-size:19px;color:var(--ac)">Contact Us &#183; Hubungi Kami</div>
-          <span class="bd ${st.isOpen?'ok':'er'}">${st.label}</span>
-        </div>
-        <div class="mu" style="font-size:13px;margin-bottom:10px">Kunjungi outlet kami atau hubungi langsung melalui kanal resmi di bawah ini:</div>
-        <div class="row sp" style="flex-wrap:wrap;gap:8px;background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:12px 14px;margin-bottom:14px;font-size:12.5px">
-          <div><b>Alamat:</b> ${esc(almt)}</div>
-          <div><b>Jam Buka:</b> ${esc(st.hoursText)} &middot; <a href="${esc(mapUrl)}" target="_blank" rel="noopener" style="color:var(--ac);font-weight:600">Cek Jadwal di Google Maps</a></div>
-        </div>
-        <div class="g g4">
-          <a class="qa" style="text-decoration:none;color:inherit" href="${esc(waHref)}" target="_blank" rel="noopener"><i class="qic">${ic('wa',19)}</i><div class="b">WhatsApp</div><div class="mu">${esc(waNum.startsWith('62')?'0'+waNum.slice(2):waNum)}</div></a>
-          <a class="qa" style="text-decoration:none;color:inherit" href="${esc(igUrl)}" target="_blank" rel="noopener"><i class="qic">${ic('ig',19)}</i><div class="b">Instagram</div><div class="mu">@haswah.outlet</div></a>
-          <a class="qa" style="text-decoration:none;color:inherit" href="${esc(ttUrl)}" target="_blank" rel="noopener"><i class="qic">${ic('tiktok',19)}</i><div class="b">TikTok</div><div class="mu">@haswah.outlet</div></a>
-          <a class="qa" style="text-decoration:none;color:inherit" href="${esc(mapUrl)}" target="_blank" rel="noopener"><i class="qic">${ic('pin',19)}</i><div class="b">Lokasi Outlet</div><div class="mu">Buka Google Maps</div></a>
-        </div>
-      </section>`:''}
-    </main>
-    <footer class="pub-foot">
-      <div class="b" style="letter-spacing:.06em">${esc(shop).toUpperCase()} &#183; ${esc(tag).toUpperCase()}</div>
-      <div class="pub-soc">
-        <a href="${esc(igUrl)}" target="_blank" rel="noopener">${ic('ig',16)} Instagram</a>
-        <a href="${esc(waHref)}" target="_blank" rel="noopener">${ic('wa',16)} WhatsApp</a>
-        <a href="${esc(ttUrl)}" target="_blank" rel="noopener">${ic('tiktok',16)} TikTok</a>
-        <a href="${esc(mapUrl)}" target="_blank" rel="noopener">${ic('pin',16)} Maps</a>
-      </div>
-      <div style="opacity:.78">${esc(lp.footerText||'2026@Develoved by Haswah')}</div>
-    </footer>
-    ${showWa?`<a class="pub-wa-float" href="${esc(waHref)}" target="_blank" rel="noopener" title="Chat WhatsApp Haswah">${ic('wa',18)} Chat WA</a>`:''}
-  </div>`;
-};
-A.landCat=c=>{landCat=c;render()};
-A.landQ=v=>{landQ=v;render();const el=$('pub_q');if(el){el.focus();el.setSelectionRange(v.length,v.length)}};
-A.goLogin=m=>{if(m)mode=m;authScreen='login';render();$('app').scrollTop=0};
-A.goLand=()=>{authScreen='land';render();$('app').scrollTop=0};
+// ===== LOGIN APLIKASI =====
 A.togMore=()=>{moreOpt=!moreOpt;render()};
 
 const seedDemo=async()=>{
@@ -808,7 +597,7 @@ const loginView=()=>{const c=mode==='cust',pw=fld('lp','Password','password','au
   <div style="text-align:center;margin-top:14px">
     <div><button type="button" class="lg-link" onclick="A.mode('${c?'kasir':'cust'}')">${c?'Login Kasir / Admin':'Kembali ke Login Pelanggan'}</button></div>
     <div class="mu" style="margin:8px 0;line-height:1.5">${c?'Pilih tab <b>Daftar Akun</b> untuk kumpul poin, atau <b>Tamu</b> untuk pesan langsung.':'Akun kasir &amp; admin disiapkan oleh pengelola toko.'}</div>
-    <div><button type="button" class="lg-link" onclick="A.goLand()">Kembali ke dashboard publik</button></div>
+    <div><button type="button" class="lg-link" onclick="location.href='./landing.html'">Kembali ke landing page</button></div>
   </div>
   <div style="text-align:right;margin-top:10px"><button type="button" class="mu" style="background:none;border:0;cursor:pointer;font-size:12px" onclick="A.togMore()">Opsi lainnya ${moreOpt?'&#9652;':'&#9662;'}</button></div>
   ${moreOpt?`<div class="lg-more"><div class="mu" style="margin-bottom:8px">Pratinjau dengan data contoh.</div><button type="button" class="btn o w" style="background:var(--card)" onclick="A.startDemo()">Buka mode demo</button></div>`:''}
@@ -820,7 +609,7 @@ A.login=async()=>{const u=$('lu')?$('lu').value.trim():'',p=$('lp')?$('lp').valu
   else{const id=u.toLowerCase();let d;if(IS_PREVIEW)d=S.users.find(x=>x.id===id);else{const s=await F.getDoc(F.doc(db,'users',id));d=s.exists()?s.data():null}
     if(!d||!d.aktif||d.passwordHash!==await sha(id+p))throw 0;enter({nama:d.nama,role:'kasir',id})}}
   catch(x){e.textContent=mode==='admin'?'Email/password salah atau akun belum terdaftar di Firebase Auth.':'Username/password salah atau akun nonaktif.'}};
-A.out=async()=>{un.forEach(f=>f());un=[];const a=me.role==='admin';me=null;cart=[];disc=0;paid=0;cartOrder=null;cartMember='';cnote='';mine=[];cm='masuk';authScreen='land';if(demoOn){IS_PREVIEW=false;demoOn=false;S.ingredients=[];S.products=[];S.modifiers=[];S.users=[];S.customers=[];S.transactions=[];S.orders=[];S.stock_movements=[];S.finances=[];S.point_history=[]}else if(!IS_PREVIEW&&a)await F.signOut(auth);render()};
+A.out=async()=>{un.forEach(f=>f());un=[];const a=me.role==='admin';me=null;cart=[];disc=0;paid=0;cartOrder=null;cartMember='';cnote='';mine=[];cm='masuk';if(demoOn){IS_PREVIEW=false;demoOn=false;S.ingredients=[];S.products=[];S.modifiers=[];S.users=[];S.customers=[];S.transactions=[];S.orders=[];S.stock_movements=[];S.finances=[];S.point_history=[]}else if(!IS_PREVIEW&&a)await F.signOut(auth);render()};
 
 // ===== SHELL (PINTEREST SAAS LAYOUT + MOBILE FLOATING NAV) =====
 const NAV=[['dash','dash','Dashboard','a'],['kasir','kasir','Kasir POS','ak'],['antri','bell','Antrian','ak'],['prod','cup','Produk & Resep','a'],['stock','box','Bahan & Stok','ak'],['masuk','truck','Stok Masuk','a'],['hist','clock','Riwayat','ak'],['rep','rep','Laporan','a'],['keu','card','Keuangan','a'],['fav','star','Varian & Favorit','a'],['usr','users','Pengguna','a'],['set','set','Pengaturan','a'],['cmenu','cup','Menu','c'],['ccart','bag','Keranjang','c'],['cqueue','bell','Antrian','c'],['cprof','user','Profil','c']];
@@ -836,7 +625,7 @@ const sideFoot=()=>{
 };
 const head=(t,s)=>`<div class="ptitle"><div><h1>${t}</h1>${s?`<small>${s}</small>`:''}</div>${IS_PREVIEW?'<span class="bd wn">MODE PREVIEW</span>':''}</div>`;
 function render(){
-  const r=$('root');if(!me){r.innerHTML=authScreen==='land'?landingView():loginView();return}
+  const r=$('root');if(!me){r.innerHTML=loginView();return}
   $('app').classList.toggle('scol',sideCol);
   const ns=NAV.filter(n=>n[3].includes(L()));
   const ctaBtn=me.role==='cust'?`<button class="cta" title="+ Pesan Minuman" onclick="A.go('cmenu')"><b style="font-size:18px;line-height:1">+</b><span>Pesan Minuman</span></button>`:`<button class="cta" title="+ Transaksi Baru" onclick="A.go('kasir')"><b style="font-size:18px;line-height:1">+</b><span>Transaksi Baru</span></button>`;
@@ -909,7 +698,7 @@ dash(){const t=done().filter(x=>day(x.waktu)===today()),top={};t.forEach(x=>x.it
   const tiles=[
     ['kasir','kasir','Kasir POS',1,''],
     ['antri','bell','Antrian',0,qn?qn:''],
-    ['keu','card','Keuangan',0,''],
+    ['keu','card','Keuangan',0,'NEW'],
     ['fav','star','Varian & Fav',0,''],
     ['prod','cup','Produk',0,''],
     ['stock','box','Bahan Stok',0,low.length?low.length:''],
