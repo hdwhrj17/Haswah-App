@@ -245,10 +245,12 @@ table{width:100%;border-collapse:collapse}td,th{padding:10px 8px;border-bottom:1
 #app.dark .lg-link{color:#60A5FA}
 .lg-more{background:var(--sf);border:1px solid var(--bd);border-radius:16px;padding:14px;margin-top:10px;text-align:center}
 #rcp{background:#fff;color:#111;padding:14px;border-radius:14px}
-.lbl-sheet{display:flex;flex-wrap:wrap;gap:10px}
-.lbl-card{background:#fff;color:#111;border:1.5px dashed #94A3B8;border-radius:10px;padding:8px 10px;font-family:'Poppins',sans-serif;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
-.lbl-card.s50{width:50mm;min-height:30mm}.lbl-card.s40{width:40mm;min-height:30mm}.lbl-card.s58{width:54mm;min-height:34mm}
-@media print{#app{zoom:1!important}#root,.tg,.noprint,.top,.side,.bn{display:none!important}#app{position:static;overflow:visible;background:#fff}.md{position:static;background:none;display:block;backdrop-filter:none}.md>div{box-shadow:none;max-height:none;padding:0;max-width:none;border-radius:0;background:#fff!important;border:0}#rcp{padding:0;border-radius:0}body.print-lbl .md{display:none!important}body.print-lbl #root,body.print-lbl .main{display:block!important;margin-left:0!important;padding:0!important}body.print-lbl #view>*:not(#lbl_print_wrap){display:none!important}body.print-lbl #lbl_print_wrap{display:block!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important;background:#fff!important}body.print-lbl .lbl-sheet{display:block!important}body.print-lbl .lbl-card{border:0!important;border-radius:0!important;box-sizing:border-box;padding:1.5mm 2mm;margin:0!important;page-break-inside:avoid;break-inside:avoid;page-break-after:always;break-after:page}body.print-lbl .lbl-card:last-child{page-break-after:auto;break-after:auto}body.print-lbl .lbl-card.s40{width:38mm;height:28mm}body.print-lbl .lbl-card.s50{width:48mm;height:28mm}body.print-lbl .lbl-card.s58{width:54mm;min-height:32mm}@page{margin:4mm}}
+.lbl-sheet{display:flex;flex-direction:column;gap:8px}
+.lbl-sheet.auto{flex-direction:row;flex-wrap:wrap}
+.lbl-row{display:flex;align-items:stretch}
+.lbl-card{background:#fff;color:#111;border:1.5px dashed #94A3B8;border-radius:10px;padding:7px 9px;font-family:'Poppins',sans-serif;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;box-sizing:border-box;flex:none}
+.lbl-card.s30{width:30mm;min-height:40mm}.lbl-card.s40{width:40mm;min-height:30mm}.lbl-card.s50{width:50mm;min-height:30mm}.lbl-card.s60{width:60mm;min-height:40mm}.lbl-card.s58{width:54mm;min-height:34mm}
+@media print{#app{zoom:1!important}#root,.tg,.noprint,.top,.side,.bn{display:none!important}#app{position:static;overflow:visible;background:#fff}.md{position:static;background:none;display:block;backdrop-filter:none}.md>div{box-shadow:none;max-height:none;padding:0;max-width:none;border-radius:0;background:#fff!important;border:0}#rcp{padding:0;border-radius:0}body.print-lbl .md{display:none!important}body.print-lbl #root,body.print-lbl .main{display:block!important;margin-left:0!important;padding:0!important}body.print-lbl #view>*:not(#lbl_print_wrap){display:none!important}body.print-lbl #lbl_print_wrap{display:block!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important;background:#fff!important}body.print-lbl .lbl-sheet{display:block!important}body.print-lbl .lbl-sheet.auto{display:flex!important;flex-wrap:wrap!important}body.print-lbl .lbl-row{display:flex!important;page-break-inside:avoid;break-inside:avoid;page-break-after:always;break-after:page}body.print-lbl .lbl-row:last-child{page-break-after:auto;break-after:auto}body.print-lbl .lbl-card{border:0!important;border-radius:0!important;padding:1.5mm 2mm;margin:0!important;page-break-inside:avoid;break-inside:avoid}body.print-lbl .lbl-sheet.auto .lbl-card{border:1px dashed #cbd5e1!important}body.print-lbl .lbl-card.s30{width:30mm;height:40mm}body.print-lbl .lbl-card.s40{width:40mm;height:30mm}body.print-lbl .lbl-card.s50{width:50mm;height:30mm}body.print-lbl .lbl-card.s60{width:60mm;height:40mm}body.print-lbl .lbl-card.s58{width:54mm;min-height:32mm}@page{margin:4mm}}
 </style>
 </head>
 <body>
@@ -291,7 +293,7 @@ const S={
 const A={};window.A=A;
 
 let me=null,page='dash',cart=[],cat='Semua',q='',pay='Tunai',disc=0,discType='rp',paid=0,mode='admin',d1='',d2='',rows=[],pend={},cnote='',cpaid=false,mine=[],cartOrder=null,cartMember='',cartCustName='',cartManualPts='',darkMode=false,lastRcp=null,btChar=null,btName='',db,auth,F,un=[],busy=false;
-let cm='masuk',dres='',pq={n:0,tgl:''},po={n:0,tgl:''},mf={m:'bulan',v:today().slice(0,7),t:'masuk'},kf={mode:'bulan',m:today().slice(0,7),d:today(),t:'semua',kat:'semua'},vf={m:today().slice(0,7),kat:'Semua',q:'',mode:'bulan'},prodTab='prod',modRows=[],optState={},sortP='az',sortB='az',moreOpt=false,deferredPrompt=null,hideInstall=false,lblCfg={prodId:'',nama:'',varian:'',catatan:'',noAntrian:'',qty:1,size:'50x30',showPrice:false,opts:{},items:[]};
+let cm='masuk',dres='',pq={n:0,tgl:''},po={n:0,tgl:''},mf={m:'bulan',v:today().slice(0,7),t:'masuk'},kf={mode:'bulan',m:today().slice(0,7),d:today(),t:'semua',kat:'semua'},vf={m:today().slice(0,7),kat:'Semua',q:'',mode:'bulan'},prodTab='prod',modRows=[],optState={},sortP='az',sortB='az',moreOpt=false,deferredPrompt=null,hideInstall=false,lblCfg={prodId:'',nama:'',varian:'',catatan:'',noAntrian:'',qty:1,size:'50x30',cols:'1',gap:2,showPrice:false,opts:{},items:[]};
 const byName=(a,b,d=1)=>d*String(a.nama||'').localeCompare(String(b.nama||''),'id',{sensitivity:'base'});
 const sortSel=(fn,v)=>`<select style="width:auto;min-width:98px;padding:7px 10px;font-size:12px" onchange="${fn}(this.value)"><option value="az" ${v==='az'?'selected':''}>Urut A-Z</option><option value="za" ${v==='za'?'selected':''}>Urut Z-A</option></select>`;
 
@@ -797,8 +799,12 @@ label(){
       </div>
       <label>Catatan / Nama Pelanggan (opsional)</label>
       <input id="lbl_ct" value="${esc(lblCfg.catatan)}" placeholder="Contoh: An. Budi · Tanpa sedotan" oninput="A.lblSet('catatan',this.value)">
-      <div class="row" style="margin-top:10px;align-items:center">
-        <div style="flex:1"><label style="margin-top:0">Ukuran Stiker</label><select onchange="A.lblSet('size',this.value)"><option value="50x30" ${lblCfg.size==='50x30'?'selected':''}>50 x 30 mm (Standar Cup)</option><option value="40x30" ${lblCfg.size==='40x30'?'selected':''}>40 x 30 mm (Mini)</option><option value="58" ${lblCfg.size==='58'?'selected':''}>58 mm (Kertas Thermal)</option></select></div>
+      <div class="row" style="margin-top:10px;flex-wrap:wrap">
+        <div style="flex:1;min-width:160px"><label style="margin-top:0">Ukuran Stiker</label><select onchange="A.lblSet('size',this.value)"><option value="30x40" ${lblCfg.size==='30x40'?'selected':''}>30 x 40 mm (Potret)</option><option value="40x30" ${lblCfg.size==='40x30'?'selected':''}>40 x 30 mm (Lanskap)</option><option value="50x30" ${lblCfg.size==='50x30'?'selected':''}>50 x 30 mm (Standar Cup)</option><option value="60x40" ${lblCfg.size==='60x40'?'selected':''}>60 x 40 mm (Besar)</option><option value="58" ${lblCfg.size==='58'?'selected':''}>58 mm (Kertas Thermal)</option></select></div>
+        <div style="flex:1;min-width:140px"><label style="margin-top:0">Tata Letak Kolom</label><select onchange="A.lblSet('cols',this.value)"><option value="1" ${lblCfg.cols==='1'?'selected':''}>1 Kolom (1 per baris)</option><option value="2" ${lblCfg.cols==='2'?'selected':''}>2 Kolom (Roll 2-up)</option><option value="3" ${lblCfg.cols==='3'?'selected':''}>3 Kolom (Roll 3-up)</option><option value="auto" ${lblCfg.cols==='auto'?'selected':''}>Otomatis (Kertas A4)</option></select></div>
+      </div>
+      <div class="row" style="margin-top:8px;align-items:center;flex-wrap:wrap">
+        <div style="flex:1;min-width:130px"><label style="margin-top:0">Jarak Antar Kolom</label><select onchange="A.lblSet('gap',+this.value)"><option value="0" ${+lblCfg.gap===0?'selected':''}>0 mm (Rapat)</option><option value="2" ${+lblCfg.gap===2?'selected':''}>2 mm (Standar Roll)</option><option value="4" ${+lblCfg.gap===4?'selected':''}>4 mm (Lebar)</option></select></div>
         <label style="display:flex;gap:6px;align-items:center;margin-top:18px;font-size:12.5px;color:var(--tx)"><input type="checkbox" ${lblCfg.showPrice?'checked':''} onchange="A.lblSet('showPrice',this.checked)" style="width:16px;height:16px;flex:none"> Tampilkan Harga</label>
       </div>
       <div class="row" style="margin-top:12px;flex-wrap:wrap">
@@ -808,30 +814,14 @@ label(){
     </div>
     <div id="lbl_print_wrap" class="card">
       <div class="row sp noprint" style="margin-bottom:10px;flex-wrap:wrap;gap:8px">
-        <div><div class="b">2. Pratinjau Label (${list.length} stiker)</div><div class="mu">${lblCfg.items.length?'Mode antrian cetak':'Pratinjau form saat ini'}</div></div>
+        <div><div class="b">2. Pratinjau Label (${list.length} stiker)</div><div class="mu">${lblCfg.items.length?'Mode antrian cetak':'Pratinjau form saat ini'} · ${lblCfg.cols==='auto'?'Kertas A4':lblCfg.cols+' Kolom'}</div></div>
         <div class="row" style="flex-wrap:wrap;gap:6px">
           <button class="btn s a" onclick="A.lblPrint()">${ic('print',14)} Cetak</button>
           <button class="btn s o" onclick="A.lblImg()">${ic('download',14)} Unduh PNG</button>
           <button class="btn s o" onclick="A.btPrintLabel()">${ic('bt',14)} ${btChar?'Cetak BT':'BT'}</button>
         </div>
       </div>
-      <div id="lbl_area" class="lbl-sheet">
-        ${list.map((it,idx)=>`<div class="lbl-card ${szCls}">
-          <div class="row sp" style="font-size:9.5px;border-bottom:1px dashed #cbd5e1;padding-bottom:2px;margin-bottom:3px">
-            <b style="letter-spacing:.04em">${esc(shop).toUpperCase()}</b>
-            <span>${esc(it.noAntrian||'#'+(idx+1))} · ${idx+1}/${list.length}</span>
-          </div>
-          <div>
-            <div class="b" style="font-size:12.5px;line-height:1.2">${esc(it.nama||'Nama Menu / Label')}</div>
-            ${it.varian?`<div style="font-size:10.5px;color:#334155;margin-top:2px;line-height:1.25">${esc(it.varian)}</div>`:''}
-            ${it.catatan?`<div style="font-size:10px;color:#475569;margin-top:2px;font-style:italic">${esc(it.catatan)}</div>`:''}
-          </div>
-          <div class="row sp" style="font-size:9px;color:#64748b;margin-top:4px;padding-top:2px;border-top:1px dotted #e2e8f0">
-            <span>${new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})}</span>
-            ${it.harga?`<b style="color:#0f172a">${R(it.harga)}</b>`:''}
-          </div>
-        </div>`).join('')}
-      </div>
+      <div id="lbl_area" class="lbl-sheet ${lblCfg.cols==='auto'?'auto':''}" style="${lblCfg.cols==='auto'?`gap:${+lblCfg.gap||2}mm`:''}">${lblSheetHtml(list)}</div>
     </div>
   </div>`},
 
@@ -1330,26 +1320,42 @@ A.lblOpt=(gid,idx)=>{
   else lblCfg.opts[gid]=idx;
   lblSyncVar();view();
 };
-const lblRenderArea=()=>{
-  const ar=$('lbl_area'),list=lblCards(),szCls=lblCfg.size==='40x30'?'s40':lblCfg.size==='58'?'s58':'s50',shop=S.settings.namaUsaha||'Haswah';
-  if(!ar)return;
-  ar.innerHTML=list.map((it,idx)=>`<div class="lbl-card ${szCls}">
-    <div class="row sp" style="font-size:9.5px;border-bottom:1px dashed #cbd5e1;padding-bottom:2px;margin-bottom:3px">
-      <b style="letter-spacing:.04em">${esc(shop).toUpperCase()}</b>
-      <span>${esc(it.noAntrian||'#'+(idx+1))} · ${idx+1}/${list.length}</span>
-    </div>
-    <div>
-      <div class="b" style="font-size:12.5px;line-height:1.2">${esc(it.nama||'Nama Menu / Label')}</div>
-      ${it.varian?`<div style="font-size:10.5px;color:#334155;margin-top:2px;line-height:1.25">${esc(it.varian)}</div>`:''}
-      ${it.catatan?`<div style="font-size:10px;color:#475569;margin-top:2px;font-style:italic">${esc(it.catatan)}</div>`:''}
-    </div>
-    <div class="row sp" style="font-size:9px;color:#64748b;margin-top:4px;padding-top:2px;border-top:1px dotted #e2e8f0">
-      <span>${new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})}</span>
-      ${it.harga?`<b style="color:#0f172a">${R(it.harga)}</b>`:''}
-    </div>
-  </div>`).join('');
+const lblDims=sz=>({
+  '30x40':{w:30,h:40,cls:'s30',cw:260,ch:340},
+  '40x30':{w:40,h:30,cls:'s40',cw:300,ch:225},
+  '50x30':{w:50,h:30,cls:'s50',cw:360,ch:215},
+  '60x40':{w:60,h:40,cls:'s60',cw:400,ch:265},
+  '58':{w:54,h:34,cls:'s58',cw:390,ch:240}
+})[sz]||{w:50,h:30,cls:'s50',cw:360,ch:215};
+const lblCardHtml=(it,idx,totN,szCls,shop)=>`<div class="lbl-card ${szCls}">
+  <div class="row sp" style="font-size:9.5px;border-bottom:1px dashed #cbd5e1;padding-bottom:2px;margin-bottom:3px">
+    <b style="letter-spacing:.04em">${esc(shop).toUpperCase()}</b>
+    <span>${esc(it.noAntrian||'#'+(idx+1))} · ${idx+1}/${totN}</span>
+  </div>
+  <div>
+    <div class="b" style="font-size:12px;line-height:1.2">${esc(it.nama||'Nama Menu / Label')}</div>
+    ${it.varian?`<div style="font-size:10px;color:#334155;margin-top:2px;line-height:1.25">${esc(it.varian)}</div>`:''}
+    ${it.catatan?`<div style="font-size:9.5px;color:#475569;margin-top:2px;font-style:italic">${esc(it.catatan)}</div>`:''}
+  </div>
+  <div class="row sp" style="font-size:9px;color:#64748b;margin-top:4px;padding-top:2px;border-top:1px dotted #e2e8f0">
+    <span>${new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})}</span>
+    ${it.harga?`<b style="color:#0f172a">${R(it.harga)}</b>`:''}
+  </div>
+</div>`;
+const lblSheetHtml=list=>{
+  const dm=lblDims(lblCfg.size),shop=S.settings.namaUsaha||'Haswah',cols=lblCfg.cols||'1',gap=+lblCfg.gap||0;
+  if(cols==='auto')return list.map((it,idx)=>lblCardHtml(it,idx,list.length,dm.cls,shop)).join('');
+  const n=Math.max(1,+cols||1),rows=[];
+  for(let i=0;i<list.length;i+=n)rows.push(list.slice(i,i+n));
+  return rows.map((r,ri)=>`<div class="lbl-row" style="gap:${gap}mm">${r.map((it,ci)=>lblCardHtml(it,ri*n+ci,list.length,dm.cls,shop)).join('')}</div>`).join('');
 };
-A.lblSet=(k,v)=>{lblCfg[k]=v;if(k==='size'||k==='showPrice')view();else lblRenderArea()};
+const lblRenderArea=()=>{
+  const ar=$('lbl_area');if(!ar)return;
+  ar.className='lbl-sheet '+(lblCfg.cols==='auto'?'auto':'');
+  ar.style.gap=lblCfg.cols==='auto'?`${+lblCfg.gap||2}mm`:'';
+  ar.innerHTML=lblSheetHtml(lblCards());
+};
+A.lblSet=(k,v)=>{lblCfg[k]=v;if(['size','cols','gap','showPrice'].includes(k))view();else lblRenderArea()};
 A.lblFromRef=val=>{
   if(!val)return;const[tp,id]=val.split(':'),src=tp==='o'?S.orders.find(x=>x.id===id):S.transactions.find(x=>x.id===id);
   if(!src)return;
@@ -1367,8 +1373,13 @@ A.lblClear=()=>{lblCfg.items=[];view()};
 A.lblPrint=()=>{
   const st=document.createElement('style');
   st.id='lbl_page_css';
-  const pg=lblCfg.size==='40x30'?'40mm 30mm':lblCfg.size==='50x30'?'50mm 30mm':'58mm 36mm';
-  st.textContent=`@page{size:${pg};margin:1mm}`;
+  const dm=lblDims(lblCfg.size),cols=lblCfg.cols||'1',gap=+lblCfg.gap||0;
+  if(cols==='auto'){
+    st.textContent=`@page{size:A4;margin:8mm}`;
+  }else{
+    const n=Math.max(1,+cols||1),pw=n*dm.w+(n-1)*gap+2,ph=dm.h+2;
+    st.textContent=`@page{size:${pw}mm ${ph}mm;margin:1mm}`;
+  }
   document.head.appendChild(st);
   document.body.classList.add('print-lbl');
   const cl=()=>{document.body.classList.remove('print-lbl');st.remove()};
@@ -1377,8 +1388,9 @@ A.lblPrint=()=>{
   setTimeout(cl,1200);
 };
 A.lblImg=()=>{
-  const list=lblCards(),shop=(S.settings.namaUsaha||'Haswah').toUpperCase(),cols=Math.min(2,list.length);
-  const sz=lblCfg.size,cw=sz==='40x30'?300:sz==='58'?390:360,ch=sz==='40x30'?225:sz==='58'?240:215,gap=16;
+  const list=lblCards(),shop=(S.settings.namaUsaha||'Haswah').toUpperCase(),dm=lblDims(lblCfg.size);
+  const cols=lblCfg.cols==='auto'?Math.min(3,list.length):Math.max(1,+lblCfg.cols||1);
+  const cw=dm.cw,ch=dm.ch,gap=Math.max(6,(+lblCfg.gap||2)*6);
   const c=document.createElement('canvas'),x=c.getContext('2d'),rows=Math.ceil(list.length/cols);
   c.width=cols*cw+(cols+1)*gap;c.height=rows*ch+(rows+1)*gap;
   x.fillStyle='#F8FAFC';x.fillRect(0,0,c.width,c.height);
@@ -1386,16 +1398,16 @@ A.lblImg=()=>{
     const col=idx%cols,row=Math.floor(idx/cols),bx=gap+col*(cw+gap),by=gap+row*(ch+gap);
     x.fillStyle='#FFFFFF';x.fillRect(bx,by,cw,ch);
     x.strokeStyle='#94A3B8';x.lineWidth=2;x.strokeRect(bx,by,cw,ch);
-    x.fillStyle='#0B1D3D';x.font='700 15px sans-serif';x.textAlign='left';x.fillText(shop,bx+14,by+25);
-    x.textAlign='right';x.fillText((it.noAntrian||'#'+(idx+1))+` · ${idx+1}/${list.length}`,bx+cw-14,by+25);
-    x.strokeStyle='#CBD5E1';x.beginPath();x.moveTo(bx+12,by+35);x.lineTo(bx+cw-12,by+35);x.stroke();
-    x.textAlign='left';x.fillStyle='#0F1E36';x.font='700 20px sans-serif';x.fillText(String(it.nama||'').slice(0,24),bx+14,by+68);
-    x.fillStyle='#334155';x.font='15px sans-serif';if(it.varian)x.fillText(String(it.varian).slice(0,32),bx+14,by+98);
-    x.fillStyle='#475569';x.font='italic 14px sans-serif';if(it.catatan)x.fillText(String(it.catatan).slice(0,34),bx+14,by+128);
-    x.fillStyle='#64748B';x.font='13px sans-serif';x.fillText(new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}),bx+14,by+ch-16);
-    if(it.harga){x.textAlign='right';x.fillStyle='#0B1D3D';x.font='700 15px sans-serif';x.fillText(R(it.harga),bx+cw-14,by+ch-16)}
+    x.fillStyle='#0B1D3D';x.font='700 14px sans-serif';x.textAlign='left';x.fillText(shop.slice(0,16),bx+12,by+24);
+    x.textAlign='right';x.fillText((it.noAntrian||'#'+(idx+1))+` · ${idx+1}/${list.length}`,bx+cw-12,by+24);
+    x.strokeStyle='#CBD5E1';x.beginPath();x.moveTo(bx+10,by+34);x.lineTo(bx+cw-10,by+34);x.stroke();
+    x.textAlign='left';x.fillStyle='#0F1E36';x.font='700 19px sans-serif';x.fillText(String(it.nama||'').slice(0,22),bx+12,by+66);
+    x.fillStyle='#334155';x.font='14px sans-serif';if(it.varian)x.fillText(String(it.varian).slice(0,28),bx+12,by+96);
+    x.fillStyle='#475569';x.font='italic 13px sans-serif';if(it.catatan)x.fillText(String(it.catatan).slice(0,30),bx+12,by+124);
+    x.fillStyle='#64748B';x.font='12px sans-serif';x.fillText(new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}),bx+12,by+ch-14);
+    if(it.harga){x.textAlign='right';x.fillStyle='#0B1D3D';x.font='700 14px sans-serif';x.fillText(R(it.harga),bx+cw-12,by+ch-14)}
   });
-  c.toBlob(b=>{if(b){dl(b,`label-${sz}-haswah.png`);toast('Gambar label ('+sz+') diunduh')}},'image/png');
+  c.toBlob(b=>{if(b){dl(b,`label-${lblCfg.size}-${cols}kolom-haswah.png`);toast('Gambar label ('+lblCfg.size+', '+cols+' kolom) diunduh')}},'image/png');
 };
 A.btPrintLabel=async()=>{
   if(!btChar){await A.btConn();if(!btChar)return}
