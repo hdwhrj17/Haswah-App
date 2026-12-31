@@ -248,7 +248,7 @@ table{width:100%;border-collapse:collapse}td,th{padding:10px 8px;border-bottom:1
 .lbl-sheet{display:flex;flex-wrap:wrap;gap:10px}
 .lbl-card{background:#fff;color:#111;border:1.5px dashed #94A3B8;border-radius:10px;padding:8px 10px;font-family:'Poppins',sans-serif;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
 .lbl-card.s50{width:50mm;min-height:30mm}.lbl-card.s40{width:40mm;min-height:30mm}.lbl-card.s58{width:54mm;min-height:34mm}
-@media print{#app{zoom:1!important}#root,.tg,.noprint,.top,.side,.bn{display:none!important}#app{position:static;overflow:visible;background:#fff}.md{position:static;background:none;display:block;backdrop-filter:none}.md>div{box-shadow:none;max-height:none;padding:0;max-width:none;border-radius:0;background:#fff!important;border:0}#rcp{padding:0;border-radius:0}body.print-lbl .md{display:none!important}body.print-lbl #root,body.print-lbl .main{display:block!important;margin-left:0!important;padding:0!important}body.print-lbl #view>*:not(#lbl_print_wrap){display:none!important}body.print-lbl #lbl_print_wrap{display:block!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important;background:#fff!important}body.print-lbl .lbl-card{border:1px solid #cbd5e1;box-sizing:border-box;page-break-inside:avoid;margin-bottom:2mm}body.print-lbl .lbl-card.s40{width:40mm;height:30mm}body.print-lbl .lbl-card.s50{width:50mm;height:30mm}body.print-lbl .lbl-card.s58{width:54mm;min-height:34mm}@page{margin:4mm}}
+@media print{#app{zoom:1!important}#root,.tg,.noprint,.top,.side,.bn{display:none!important}#app{position:static;overflow:visible;background:#fff}.md{position:static;background:none;display:block;backdrop-filter:none}.md>div{box-shadow:none;max-height:none;padding:0;max-width:none;border-radius:0;background:#fff!important;border:0}#rcp{padding:0;border-radius:0}body.print-lbl .md{display:none!important}body.print-lbl #root,body.print-lbl .main{display:block!important;margin-left:0!important;padding:0!important}body.print-lbl #view>*:not(#lbl_print_wrap){display:none!important}body.print-lbl #lbl_print_wrap{display:block!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important;background:#fff!important}body.print-lbl .lbl-sheet{display:block!important}body.print-lbl .lbl-card{border:0!important;border-radius:0!important;box-sizing:border-box;padding:1.5mm 2mm;margin:0!important;page-break-inside:avoid;break-inside:avoid;page-break-after:always;break-after:page}body.print-lbl .lbl-card:last-child{page-break-after:auto;break-after:auto}body.print-lbl .lbl-card.s40{width:38mm;height:28mm}body.print-lbl .lbl-card.s50{width:48mm;height:28mm}body.print-lbl .lbl-card.s58{width:54mm;min-height:32mm}@page{margin:4mm}}
 </style>
 </head>
 <body>
@@ -1365,8 +1365,13 @@ A.lblAddQueue=()=>{
 };
 A.lblClear=()=>{lblCfg.items=[];view()};
 A.lblPrint=()=>{
+  const st=document.createElement('style');
+  st.id='lbl_page_css';
+  const pg=lblCfg.size==='40x30'?'40mm 30mm':lblCfg.size==='50x30'?'50mm 30mm':'58mm 36mm';
+  st.textContent=`@page{size:${pg};margin:1mm}`;
+  document.head.appendChild(st);
   document.body.classList.add('print-lbl');
-  const cl=()=>document.body.classList.remove('print-lbl');
+  const cl=()=>{document.body.classList.remove('print-lbl');st.remove()};
   window.addEventListener('afterprint',cl,{once:true});
   window.print();
   setTimeout(cl,1200);
